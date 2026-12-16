@@ -418,51 +418,91 @@
   async function abrirScanner(id) {
     cardAlvoScanner = id;
     var readerEl = document.getElementById("reader");
+
+    if (scannerAtivo) {
+      try {
+        await scannerAtivo.stop();
+        await scannerAtivo.clear();
+      } catch (e) {}
+      scannerAtivo = null;
+      readerEl.innerHTML = "";
+      readerEl.style.display = "none";
+      return;
+    }
+
     readerEl.style.display = "block";
-    if (scannerAtivo) await scannerAtivo.stop();
     scannerAtivo = new Html5Qrcode("reader");
 
     scannerAtivo.start(
       { facingMode: "environment" },
       { fps: 10, qrbox: { width: 250, height: 120 } },
       async function(codigo) {
-        await scannerAtivo.stop();
+        try {
+          await scannerAtivo.stop();
+          await scannerAtivo.clear();
+        } catch (e) {}
+        scannerAtivo = null;
+        readerEl.innerHTML = "";
         readerEl.style.display = "none";
         document.getElementById("codigo-" + cardAlvoScanner).value = codigo;
         buscarProdutoPorCodigo(codigo, cardAlvoScanner);
       },
       function() {}
     ).catch(function() {
-      alert("Permita o acesso à câmera ou abra pelo link HTTPS do GitHub.");
+      scannerAtivo = null;
       readerEl.style.display = "none";
+      alert("Permita o acesso à câmera ou abra pelo link HTTPS do GitHub.");
     });
   }
 
   async function buscarProdutoPorCodigo(ean, id) {
     var nomeInput = document.getElementById("nome-" + id);
     nomeInput.value = "Buscando " + ean + "...";
+    var encontrou = false;
+
     try {
       var urlApi = "https://world." + "openfoodfacts.org/api/v0/product/" + ean + ".json";
       var resp = await fetch(urlApi);
       var json = await resp.json();
       if (json.status === 1 && json.product) {
         var p = json.product;
-        nomeInput.value = p.product_name_pt || p.product_name || ("Produto " + ean);
+        var titulo = p.product_name_pt || p.product_name || "";
+        var marca = p.brands ? (" - " + p.brands.split(",").at(0).trim()) : "";
+        if (titulo) {
+          nomeInput.value = titulo + marca;
+          encontrou = true;
+        }
         if (p.quantity) {
           var match = p.quantity.toLowerCase().match(/([\d.,]+)\s*(kg|g|ml|l)/);
           if (match) {
             document.getElementById("qtd-" + id).value = match.at(1).replace(",", ".");
             document.getElementById("tipo-" + id).value = match.at(2);
+            ajustarPlaceholder(id);
           }
         }
-      } else {
-        nomeInput.value = "Produto " + ean;
       }
-      atualizarCard(id);
-    } catch (e) {
-      nomeInput.value = "Produto " + ean;
+    } catch (e) {}
+
+    if (!encontrou) {
+      try {
+        var urlBackup = "https://api.upcitemdb" + ".com/prod/trial/lookup?upc=" + ean;
+        var resp2 = await fetch(urlBackup);
+        var json2 = await resp2.json();
+        if (json2.items && json2.items.length > 0) {
+          nomeInput.value = json2.items.at(0).title;
+          encontrou = true;
+        }
+      } catch (e) {}
     }
+
+    if (!encontrou) {
+      nomeInput.value = "";
+      nomeInput.placeholder = "Cód. " + ean + " não cadastrado — digite o nome";
+    }
+    atualizarCard(id);
   }
+
+
 
   function calcular() {
     var cards = Array.from(document.querySelectorAll("#lista-itens .card"));
