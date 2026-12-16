@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Comparador Inteligente + Orçamento + Lista</title>
+  <title>Comparador Inteligente + Orçamento + Lista + Auditoria</title>
   <script>
     ["https://unpkg.com" + "/html5-qrcode@2.3.8/html5-qrcode.min.js",
-     "https://" + "cdn.jsdelivr.net" + "/npm/tesseract.js@5/dist/tesseract.min.js"
+     "https://" + "cdn.jsdelivr.net" + "/npm/tesseract.js@5/dist/tesseract.min.js",
+     "https://cdnjs.cloudflare" + ".com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
     ].forEach(function(u) {
       var s = document.createElement("script");
       s.src = u;
@@ -16,7 +17,7 @@
   <style>
     :root { --bg: #f1f5f9; --card: #ffffff; --primary: #0f766e; --win: #dcfce7; --win-border: #16a34a; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); margin: 0; padding: 14px; color: #1e293b; }
-    .container { max-width: 820px; margin: 0 auto; padding-bottom: 50px; }
+    .container { max-width: 820px; margin: 0 auto; padding-bottom: 65px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     h1 { font-size: 1.3rem; margin: 0; color: var(--primary); }
     .resumo-topo { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -51,15 +52,19 @@
     #box-camera { display: none; background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 12px; text-align: center; }
     #reader { width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
     #btn-topo { position: fixed; bottom: 18px; right: 16px; z-index: 999; width: auto; padding: 11px 15px; border-radius: 50px; background: #0f766e; color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none; }
-	#btn-fim { position: fixed; bottom: 18px; right: 112px; z-index: 999; width: auto; padding: 11px 15px; border-radius: 50px; background: #334155; color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    #btn-fim { position: fixed; bottom: 18px; right: 112px; z-index: 999; width: auto; padding: 11px 15px; border-radius: 50px; background: #334155; color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
     .resultado-box { background: #fff; padding: 16px; border-radius: 10px; border-left: 5px solid var(--primary); line-height: 1.5; margin-bottom: 16px; }
-    .lista-compras { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .lista-compras { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
     .item-lista { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
     .item-lista.pausado { opacity: 0.5; background: #f8fafc; text-decoration: line-through; }
     .item-info { flex: 1; min-width: 200px; font-size: 14px; }
     .item-btns { display: flex; gap: 6px; }
     .btn-pause { background: #d97706; width: auto; padding: 6px 10px; font-size: 12px; }
-    .chip-saldo { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; padding: 5px 9px; border-radius: 20px; font-size: 12px; margin: 3px; }
+    .chip-saldo { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; padding: 5px 9px; border-radius: 20px; font-size: 12px; margin: 3px; flex-wrap: wrap; }
+    .painel-cupom { background: #fff; border: 2px solid #0284c7; border-radius: 10px; padding: 14px; margin-top: 14px; display: none; }
+    .linha-cupom { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    .relatorio-sac { background: #fef2f2; border: 2px dashed #dc2626; padding: 14px; border-radius: 10px; margin-top: 12px; font-size: 14px; line-height: 1.5; }
+    #qrcode-sac { margin: 12px auto; display: flex; justify-content: center; background: #fff; padding: 10px; border-radius: 8px; width: fit-content; }
     small { color: #64748b; display: block; margin-top: 6px; font-weight: 600; }
   </style>
 </head>
@@ -80,6 +85,7 @@
   </div>
 
   <div id="box-alerta-saldo" class="alerta-saldo saldo-ok" style="display:none;"></div>
+
   <div class="panel">
     <span class="panel-title">💰 Meu Orçamento (Dinheiro, Cartões, Ticket, Carteira Digital)</span>
     <div class="grid-3">
@@ -132,111 +138,124 @@
   <div class="lista-compras">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
       <strong style="font-size:1.05rem;color:#0f766e;">📋 Minha Lista de Compras</strong>
-      <div style="display:flex;gap:6px;">
-        <button type="button" style="background:#16a34a;width:auto;padding:6px 10px;font-size:13px;" onclick="enviarListaWhatsApp()">📲 Enviar Lista (WhatsApp)</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" style="background:#0284c7;width:auto;padding:6px 10px;font-size:13px;" onclick="abrirConferenciaCupom()">🧾 Conferir Cupom / Estorno</button>
+        <button type="button" style="background:#16a34a;width:auto;padding:6px 10px;font-size:13px;" onclick="enviarListaWhatsApp()">📲 Enviar Lista</button>
         <button type="button" class="del" onclick="limparListaCompleta()">Limpar Tudo</button>
       </div>
     </div>
     <div id="container-lista-compras"><small>Nenhum item adicionado ao carrinho ainda.</small></div>
+
+    <!-- Módulo Pós-Caixa: Conferência de Cupom Fiscal / Estorno SAC -->
+    <div id="painel-cupom" class="painel-cupom">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:#0284c7;">🧾 Conferência Pós-Caixa (Estorno / SAC)</strong>
+        <button type="button" class="del" onclick="document.getElementById('painel-cupom').style.display='none'">✕</button>
+      </div>
+      <small style="margin-bottom:10px;">Digite abaixo o valor que saiu impresso no cupom fiscal para cada item (deixe em branco se bateu igual):</small>
+      <div id="lista-itens-cupom"></div>
+      <button type="button" style="background:#0284c7;margin-top:10px;" onclick="gerarRelatorioEstorno()">🔍 Verificar Diferenças e Gerar Prova SAC</button>
+      <div id="resultado-sac"></div>
+    </div>
   </div>
 </div>
 
 <button type="button" id="btn-topo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ Topo</button>
 <button type="button" id="btn-fim" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})">⬇️ Lista</button>
-<script>
-  var contador = 0;
-  var scannerAtivo = null;
-  var cardAlvoScanner = null;
-  var ultimaComparacaoTexto = "";
-  var carrinho = JSON.parse(localStorage.getItem("carrinho_comparador") || "[]");
-  var orcamentoFontes = JSON.parse(localStorage.getItem("orcamento_comparador") || "[]");
+<body>
+<div class="container">
+  <div class="topbar">
+    <h1>🛒 Comparador de Preço Real</h1>
+    <div class="resumo-topo">
+      <div class="badge-topo badge-orc">
+        MEU ORÇAMENTO
+        <span id="total-orcamento">R$ 0,00</span>
+      </div>
+      <div class="badge-topo">
+        CARRINHO ATUAL
+        <span id="total-carrinho">R$ 0,00</span>
+      </div>
+    </div>
+  </div>
 
-  function adicionarFonteOrcamento() {
-    var tipo = document.getElementById("tipo-pagamento").value;
-    var nome = document.getElementById("nome-pagamento").value.trim();
-    var valor = parseFloat(document.getElementById("valor-pagamento").value);
+  <div id="box-alerta-saldo" class="alerta-saldo saldo-ok" style="display:none;"></div>
 
-    if (isNaN(valor) || valor <= 0) {
-      alert("Digite um valor válido maior que zero para adicionar ao orçamento.");
-      return;
-    }
+  <div class="panel">
+    <span class="panel-title">💰 Meu Orçamento (Dinheiro, Cartões, Ticket, Carteira Digital)</span>
+    <div class="grid-3">
+      <select id="tipo-pagamento">
+        <option value="Dinheiro">💵 Dinheiro</option>
+        <option value="Crédito">💳 Cartão Crédito</option>
+        <option value="Débito">💳 Cartão Débito</option>
+        <option value="Ticket Alimentação">🎟️ Ticket Alimentação</option>
+        <option value="Carteira Digital">📱 Carteira Digital (PicPay/etc)</option>
+      </select>
+      <input id="nome-pagamento" type="text" placeholder="Identificação (ex: Nubank 1, Ticket 2)" />
+      <input id="valor-pagamento" type="number" step="0.01" placeholder="Valor (R$)" />
+      <button type="button" style="width:auto;background:#0284c7;" onclick="adicionarFonteOrcamento()">+ Adicionar</button>
+    </div>
+    <div id="lista-fontes-orcamento"></div>
+  </div>
 
-    orcamentoFontes.push({
-      oid: Date.now() + Math.random(),
-      tipo: tipo,
-      nome: nome || tipo,
-      valor: valor
-    });
+  <div class="panel">
+    <span class="panel-title">📰 1. Abrir Encartes de Ofertas</span>
+    <div class="links-mercados">
+      <a href="https://novoatacarejo.com" target="_blank">Novo Atacarejo</a>
+      <a href="https://assai.com.br" target="_blank">Assaí Benfica</a>
+      <a href="https://arcomix.com.br" target="_blank">Arco-Mix</a>
+      <a href="https://atacadao.com.br" target="_blank">Atacadão</a>
+      <a href="https://instagram.com" target="_blank">📸 Kairós Mix (Insta)</a>
+      <a href="https://instagram.com" target="_blank">📸 Campeão Atacarejo (Insta)</a>
+    </div>
 
-    document.getElementById("nome-pagamento").value = "";
-    document.getElementById("valor-pagamento").value = "";
-    salvarERenderizarOrcamento();
-  }
+    <span class="panel-title">🖼️ 2. Ler Oferta de Print / Foto do Encarte</span>
+    <input type="file" id="foto-encarte" accept="image/*" style="display:none" onchange="lerPrintEncarte(event)" />
+    <button type="button" class="ocr" onclick="document.getElementById('foto-encarte').click()">📸 Enviar Print ou Foto de Oferta</button>
+    <small id="status-ocr">Recorte bem perto do nome e do preço para melhor leitura.</small>
+  </div>
 
-  function removerFonteOrcamento(oid) {
-    orcamentoFontes = orcamentoFontes.filter(function(f) { return f.oid !== oid; });
-    salvarERenderizarOrcamento();
-  }
+  <div id="box-camera">
+    <div id="reader"></div>
+    <button type="button" class="del" style="width:100%;padding:10px;" onclick="fecharScanner()">❌ Cancelar / Fechar Câmera</button>
+  </div>
 
-  function calcularTotalOrcamento() {
-    var soma = 0;
-    orcamentoFontes.forEach(function(f) { soma += f.valor; });
-    return soma;
-  }
+  <div id="lista-itens"></div>
 
-  function salvarERenderizarOrcamento() {
-    localStorage.setItem("orcamento_comparador", JSON.stringify(orcamentoFontes));
-    var listaEl = document.getElementById("lista-fontes-orcamento");
-    var totalOrc = calcularTotalOrcamento();
-    document.getElementById("total-orcamento").innerText = "R$ " + totalOrc.toFixed(2).replace(".", ",");
+  <div class="actions">
+    <button type="button" class="sec" onclick="adicionarItem()">+ Opção (máx. 5)</button>
+    <button type="button" style="background:#d97706;" onclick="limparTodasOpcoes()">🧹 Limpar Campos</button>
+    <button type="button" onclick="calcular()">Calcular Melhor</button>
+  </div>
 
-    if (orcamentoFontes.length === 0) {
-      listaEl.innerHTML = "<small>Nenhuma forma de pagamento adicionada ainda.</small>";
-    } else {
-      listaEl.innerHTML = orcamentoFontes.map(function(f) {
-        return '<span class="chip-saldo">' +
-          '<b>' + f.tipo + '</b> (' + f.nome + '): R$ ' + f.valor.toFixed(2).replace(".", ",") +
-          ' <button type="button" style="background:#dc2626;width:auto;padding:2px 6px;font-size:11px;border-radius:50%;" onclick="removerFonteOrcamento(' + f.oid + ')">✕</button>' +
-        '</span>';
-      }).join("");
-    }
-    atualizarStatusSaldo();
-  }
+  <div id="resultado" class="resultado-box" style="display:none;"></div>
 
-  function atualizarStatusSaldo() {
-    var box = document.getElementById("box-alerta-saldo");
-    var totalOrc = calcularTotalOrcamento();
-    var somaAtiva = 0;
-    carrinho.forEach(function(i) { if (!i.pausado) somaAtiva += i.total; });
+  <div class="lista-compras">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <strong style="font-size:1.05rem;color:#0f766e;">📋 Minha Lista de Compras</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" style="background:#0284c7;width:auto;padding:6px 10px;font-size:13px;" onclick="abrirConferenciaCupom()">🧾 Conferir Cupom / Estorno</button>
+        <button type="button" style="background:#16a34a;width:auto;padding:6px 10px;font-size:13px;" onclick="enviarListaWhatsApp()">📲 Enviar Lista</button>
+        <button type="button" class="del" onclick="limparListaCompleta()">Limpar Tudo</button>
+      </div>
+    </div>
+    <div id="container-lista-compras"><small>Nenhum item adicionado ao carrinho ainda.</small></div>
 
-    if (totalOrc <= 0 && somaAtiva <= 0) {
-      box.style.display = "none";
-      return;
-    }
+    <!-- Módulo Pós-Caixa: Conferência de Cupom Fiscal / Estorno SAC -->
+    <div id="painel-cupom" class="painel-cupom">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:#0284c7;">🧾 Conferência Pós-Caixa (Estorno / SAC)</strong>
+        <button type="button" class="del" onclick="document.getElementById('painel-cupom').style.display='none'">✕</button>
+      </div>
+      <small style="margin-bottom:10px;">Digite abaixo o valor que saiu impresso no cupom fiscal para cada item (deixe em branco se bateu igual):</small>
+      <div id="lista-itens-cupom"></div>
+      <button type="button" style="background:#0284c7;margin-top:10px;" onclick="gerarRelatorioEstorno()">🔍 Verificar Diferenças e Gerar Prova SAC</button>
+      <div id="resultado-sac"></div>
+    </div>
+  </div>
+</div>
 
-    box.style.display = "block";
-    var diferenca = totalOrc - somaAtiva;
-
-    if (diferenca >= 0) {
-      box.className = "alerta-saldo saldo-ok";
-      box.innerHTML = "✅ Fique tranquilo! Ainda tem <b>R$ " + diferenca.toFixed(2).replace(".", ",") + "</b> livre para compra.";
-    } else {
-      var falta = Math.abs(diferenca);
-      var faltaFormatada = falta.toFixed(2).replace(".", ",");
-      box.className = "alerta-saldo saldo-estouro";
-      box.innerHTML = "⚠️ Olha, o valor das compras passou do orçamento em <b>R$ " + faltaFormatada + "</b>! " +
-        "As opções são tirar um ou mais produtos (você pode usar <b>'⏸️ Tirar Temp.'</b> para ver qual é a melhor opção) ou conseguir valor com terceiros para a compra ser concluída." +
-        '<div style="margin-top:8px;">' +
-          '<button type="button" style="background:#16a34a;width:auto;padding:7px 12px;font-size:13px;" onclick="pedirPixWhatsApp(\'' + faltaFormatada + '\')">📲 Pedir Pix de R$ ' + faltaFormatada + ' no WhatsApp</button>' +
-        '</div>';
-    }
-  }
-
-  function pedirPixWhatsApp(valorFaltante) {
-    var msg = "Passando as compras aqui no supermercado e passei do valor em R$ " + valorFaltante + ". Pode me enviar um Pix para completar?";
-    window.open("https://wa.me" + "/?text=" + encodeURIComponent(msg), "_blank");
-  }
-
+<button type="button" id="btn-topo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ Topo</button>
+<button type="button" id="btn-fim" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})">⬇️ Lista</button>
   function adicionarItem(dados) {
     if (!dados) dados = {};
     var lista = document.getElementById("lista-itens");
@@ -292,6 +311,7 @@
     lista.appendChild(div);
     return id;
   }
+
   function removerItem(id) {
     var el = document.getElementById("card-" + id);
     if (el) el.remove();
@@ -409,7 +429,6 @@
     totEl.innerText = "R$ " + dados.totalPago.toFixed(2).replace(".", ",");
     unitEl.innerText = "Custo base: R$ " + dados.custoUnitario.toFixed(2).replace(".", ",") + " / " + dados.unidadeBase + (dados.promoAplicada ? " (✅ Promoção aplicada!)" : "");
   }
-
   function adicionarAoCarrinho(id) {
     var dados = obterDadosCard(id);
     if (!dados) {
@@ -458,7 +477,7 @@
     var somaAtiva = 0;
     carrinho.forEach(function(i) { if (!i.pausado) somaAtiva += i.total; });
     totalEl.innerText = "R$ " + somaAtiva.toFixed(2).replace(".", ",");
-    atualizarStatusSaldo();
+    salvarERenderizarOrcamento();
 
     if (carrinho.length === 0) {
       container.innerHTML = "<small>Nenhum item adicionado ao carrinho ainda.</small>";
@@ -507,6 +526,102 @@
       }
     }
     window.open("https://wa.me" + "/?text=" + encodeURIComponent(msg), "_blank");
+  }
+
+  function abrirConferenciaCupom() {
+    var ativos = carrinho.filter(function(i) { return !i.pausado; });
+    if (ativos.length === 0) {
+      alert("Adicione itens ativos na sua Lista de Compras antes de conferir o cupom.");
+      return;
+    }
+    var painel = document.getElementById("painel-cupom");
+    var listaEl = document.getElementById("lista-itens-cupom");
+    document.getElementById("resultado-sac").innerHTML = "";
+    painel.style.display = "block";
+
+    listaEl.innerHTML = ativos.map(function(item, idx) {
+      return '<div class="linha-cupom">' +
+        '<div>' +
+          '<b>#' + (idx + 1) + ' ' + item.produto + '</b>' +
+          (item.codigo ? '<br/><small style="margin:0;">Cód: ' + item.codigo + '</small>' : '') +
+          '<br/>Lista/Anúncio: <b>R$ ' + item.total.toFixed(2).replace(".", ",") + '</b>' +
+        '</div>' +
+        '<div>' +
+          '<input type="number" step="0.01" id="cupom-val-' + idx + '" placeholder="Cupom (R$)" />' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    painel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function gerarRelatorioEstorno() {
+    var ativos = carrinho.filter(function(i) { return !i.pausado; });
+    var divergencias = new Array();
+    var totalEstorno = 0;
+
+    ativos.forEach(function(item, idx) {
+      var campo = document.getElementById("cupom-val-" + idx);
+      if (!campo || campo.value === "") return;
+      var valCupom = parseFloat(campo.value);
+      if (isNaN(valCupom) || valCupom <= 0) return;
+
+      var diff = valCupom - item.total;
+      if (Math.abs(diff) >= 0.01) {
+        totalEstorno += diff;
+        divergencias.push({
+          produto: item.produto,
+          codigo: item.codigo || "S/ Cód",
+          qtd: item.qtdDesc,
+          esperado: item.total,
+          cobrado: valCupom,
+          diff: diff
+        });
+      }
+    });
+
+    var resSac = document.getElementById("resultado-sac");
+    if (divergencias.length === 0) {
+      resSac.innerHTML = '<div class="alerta-saldo saldo-ok" style="margin-top:10px;">✅ Nenhuma diferença encontrada entre a sua lista e os valores digitados do cupom!</div>';
+      return;
+    }
+
+    var linhasHtml = divergencias.map(function(d) {
+      var tipoDif = d.diff > 0 ? ("Cobrado a MAIS: <b>R$ " + d.diff.toFixed(2).replace(".", ",") + "</b>") : ("Cobrado a menos: R$ " + Math.abs(d.diff).toFixed(2).replace(".", ","));
+      return "• <b>" + d.produto + "</b> (Cód: " + d.codigo + " | " + d.qtd + ")<br/>" +
+        "Anúncio/Lista: R$ " + d.esperado.toFixed(2).replace(".", ",") + " | Cupom: R$ " + d.cobrado.toFixed(2).replace(".", ",") + " → " + tipoDif;
+    }).join("<br/><br/>");
+
+    var linhasWpp = divergencias.map(function(d) {
+      return "• *" + d.produto + "* (Cód: " + d.codigo + "): Lista R$ " + d.esperado.toFixed(2).replace(".", ",") +
+        " vs Cupom R$ " + d.cobrado.toFixed(2).replace(".", ",") + " (Dif: R$ " + d.diff.toFixed(2).replace(".", ",") + ")";
+    }).join("\n");
+
+    ultimoRelatorioSacTexto = "🧾 *CONFERÊNCIA DE CUPOM / SOLICITAÇÃO DE ESTORNO*\n\n" +
+      linhasWpp + "\n\n💰 *Diferença Total a Estornar: R$ " + totalEstorno.toFixed(2).replace(".", ",") + "*";
+
+    resSac.innerHTML =
+      '<div class="relatorio-sac">' +
+        '<strong>🚨 Comprovante de Divergência (Apresentar no SAC / Fiscal)</strong><br/><br/>' +
+        linhasHtml +
+        '<hr style="border:0;border-top:1px solid #fca5a5;margin:10px 0;"/>' +
+        '<strong>💰 Saldo Total da Diferença: R$ ' + totalEstorno.toFixed(2).replace(".", ",") + '</strong>' +
+        '<div id="qrcode-sac"></div>' +
+        '<small style="text-align:center;">Aponte a câmera ou leitor do SAC no QR Code acima para ler o resumo.</small>' +
+        '<button type="button" class="wpp" onclick="enviarSacWhatsApp()">📲 Enviar Relatório SAC (WhatsApp)</button>' +
+      '</div>';
+
+    if (typeof QRCode !== "undefined") {
+      new QRCode(document.getElementById("qrcode-sac"), {
+        text: ultimoRelatorioSacTexto.replace(/\*/g, ""),
+        width: 170,
+        height: 170
+      });
+    }
+  }
+
+  function enviarSacWhatsApp() {
+    window.open("https://wa.me" + "/?text=" + encodeURIComponent(ultimoRelatorioSacTexto), "_blank");
   }
   async function lerPrintEncarte(event) {
     var file = event.target.files.item(0);
@@ -742,7 +857,6 @@
   window.speechSynthesis.onvoiceschanged = function() { window.speechSynthesis.getVoices(); };
   adicionarItem();
   adicionarItem();
-  salvarERenderizarOrcamento();
   salvarERenderizarCarrinho();
 </script>
 </body>
