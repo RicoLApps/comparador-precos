@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparador Inteligente + Encartes</title>
+  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root { --bg: #f1f5f9; --card: #ffffff; --primary: #0f766e; --win: #dcfce7; --win-border: #16a34a; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); margin: 0; padding: 14px; color: #1e293b; }
+    .container { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 12px; color: var(--primary); }
+    .panel { background: #e2e8f0; padding: 12px; border-radius: 10px; margin-bottom: 14px; }
+    .panel-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; display: block; }
+    .links-mercados { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .links-mercados a { background: #fff; color: #0f172a; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; border: 1px solid #cbd5e1; }
+    .card { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 2px solid transparent; }
+    .card.vencedor { background: var(--win); border-color: var(--win-border); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .full { grid-column: 1 / -1; }
+    input, select, button { padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 15px; width: 100%; box-sizing: border-box; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button.sec { background: #334155; }
+    button.ocr { background: #7c3aed; }
+    button.voice { background: #2563eb; margin-top: 8px; }
+    button.del { background: #dc2626; width: auto; padding: 6px 10px; font-size: 13px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: bold; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+    #reader { width: 100%; margin-bottom: 12px; display: none; border-radius: 8px; overflow: hidden; }
+    .resultado-box { background: #fff; padding: 16px; border-radius: 10px; border-left: 5px solid var(--primary); line-height: 1.5; }
+    small { color: #64748b; display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🛒 Comparador de Preço Real</h1>
+
+  <div class="panel">
+    <span class="panel-title">📰 1. Abrir Encartes de Ofertas</span>
+    <div class="links-mercados">
+      <a href="https://ofertas.novoatacarejo.com/pe/recife/" target="_blank">Novo Atacarejo</a>
+      <a href="https://www.assai.com.br/ofertas/pernambuco/assai-benfica" target="_blank">Assaí Benfica</a>
+      <a href="https://www.delivery.arcomix.com.br/institucional/pagina/encarte-semanal" target="_blank">Arco-Mix</a>
+      <a href="https://www.atacadao.com.br/institucional/nossas-lojas" target="_blank">Atacadão</a>
+	  <a href="https://www.instagram.com/supermercadokairosmix/" target="_blank">📸 Kairós Mix (Insta)</a>
+</div>
+
+    <span class="panel-title">🖼️ 2. Ler Oferta de Print / Foto do Encarte</span>
+    <input type="file" id="foto-encarte" accept="image/*" style="display:none" onchange="lerPrintEncarte(event)" />
+    <button type="button" class="ocr" onclick="document.getElementById('foto-encarte').click()">📸 Enviar Print ou Foto de Oferta</button>
+    <small id="status-ocr">Tire um print da oferta no encarte e envie aqui para preencher automaticamente.</small>
+  </div>
+
+  <div id="reader"></div>
+  <div id="lista-itens"></div>
+
+  <div class="actions">
+    <button type="button" class="sec" onclick="adicionarItem()">+ Adicionar Opção (máx. 5)</button>
+    <button type="button" onclick="calcular()">Calcular Melhor Opção</button>
+  </div>
+
+  <div id="resultado" class="resultado-box" style="display:none;"></div>
+</div>
+
+<script>
+  let contador = 0;
+  let scannerAtivo = null;
+  let cardAlvoScanner = null;
+
+  function adicionarItem(dados = {}) {
+    const lista = document.getElementById("lista-itens");
+    if (lista.children.length >= 5) {
+      alert("Limite máximo de 5 opções atingido.");
+      return null;
+    }
+    contador++;
+    const id = contador;
+    const div = document.createElement("div");
+    div.className = "card";
+    div.id = "card-" + id;
+    div.innerHTML =
+      '<div class="header-row">' +
+        '<span>Opção #' + id + '</span>' +
+        '<div>' +
+          '<button type="button" class="sec" style="width:auto;padding:6px 10px;font-size:13px;" onclick="abrirScanner(' + id + ')">📷 Cód. Barras</button> ' +
+          (lista.children.length >= 2 ? '<button type="button" class="del" onclick="removerItem(' + id + ')">✕</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="grid">' +
+        '<input class="full" id="nome-' + id + '" type="text" placeholder="Nome / Mercado (ex: Frango Assaí)" value="' + (dados.nome || "") + '" />' +
+        '<input id="preco-' + id + '" type="number" step="0.01" placeholder="Preço (R$)" value="' + (dados.preco || "") + '" />' +
+        '<select id="tipo-' + id + '" onchange="ajustarPlaceholder(' + id + ')">' +
+          '<option value="kg"' + (dados.tipo === "kg" ? " selected" : "") + '>Peso em Quilos (kg)</option>' +
+          '<option value="g"' + (dados.tipo === "g" ? " selected" : "") + '>Peso em Gramas (g)</option>' +
+          '<option value="l"' + (dados.tipo === "l" ? " selected" : "") + '>Volume em Litros (L)</option>' +
+          '<option value="ml"' + (dados.tipo === "ml" ? " selected" : "") + '>Volume em Mililitros (ml)</option>' +
+          '<option value="un"' + (dados.tipo === "un" ? " selected" : "") + '>Unidade / Peça (qtd)</option>' +
+        '</select>' +
+        '<input id="qtd-' + id + '" type="number" step="0.001" placeholder="Quantidade (ex: 1)" value="' + (dados.qtd || "") + '" />' +
+        '<input id="pesoUn-' + id + '" type="number" step="0.001" placeholder="Peso da peça/un em kg (opcional)" style="display:' + (dados.tipo === "un" ? "block" : "none") + '" />' +
+      '</div>' +
+      '<small id="unit-' + id + '">Custo base: —</small>';
+    lista.appendChild(div);
+    return id;
+  }
+
+  function removerItem(id) {
+    const el = document.getElementById("card-" + id);
+    if (el) el.remove();
+  }
+
+  function ajustarPlaceholder(id) {
+    const tipo = document.getElementById("tipo-" + id).value;
+    const pesoUn = document.getElementById("pesoUn-" + id);
+    pesoUn.style.display = tipo === "un" ? "block" : "none";
+  }
+  async function lerPrintEncarte(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const status = document.getElementById("status-ocr");
+    status.innerText = "⏳ Lendo texto da imagem do encarte...";
+
+    try {
+      const resultado = await Tesseract.recognize(file, "por");
+      const text = resultado.data.text;
+      const linhas = text.split("\n").map(l => l.trim()).filter(l => l.length > 2);
+
+      const precoMatch = text.match(/(?:R\$\s*)?(\d{1,3}[.,]\d{2})/);
+      const preco = precoMatch ? parseFloat(precoMatch[1].replace(",", ".")) : "";
+
+      const medidaMatch = text.toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)\b/);
+      const qtd = medidaMatch ? parseFloat(medidaMatch[1].replace(",", ".")) : 1;
+      const tipo = medidaMatch ? medidaMatch[2] : "kg";
+
+      const nomeDetectado = linhas.slice(0, 2).join(" ").substring(0, 45) || "Oferta do Encarte";
+
+      let alvoId = null;
+      const cards = document.querySelectorAll("#lista-itens .card");
+      for (let i = 0; i < cards.length; i++) {
+        const cid = cards[i].id.split("-")[1];
+        if (!document.getElementById("preco-" + cid).value) {
+          alvoId = cid;
+          break;
+        }
+      }
+      if (!alvoId) alvoId = adicionarItem();
+
+      if (alvoId) {
+        document.getElementById("nome-" + alvoId).value = nomeDetectado;
+        if (preco) document.getElementById("preco-" + alvoId).value = preco;
+        document.getElementById("tipo-" + alvoId).value = tipo;
+        document.getElementById("qtd-" + alvoId).value = qtd;
+        ajustarPlaceholder(alvoId);
+        status.innerText = "✅ Oferta lida: \"" + nomeDetectado + "\" — confira os valores na Opção #" + alvoId + ".";
+      }
+    } catch (e) {
+      status.innerText = "❌ Não foi possível ler a imagem. Tente recortar mais perto do produto e do preço.";
+    }
+    event.target.value = "";
+  }
+
+  async function abrirScanner(id) {
+    cardAlvoScanner = id;
+    const readerEl = document.getElementById("reader");
+    readerEl.style.display = "block";
+    if (scannerAtivo) await scannerAtivo.stop();
+    scannerAtivo = new Html5Qrcode("reader");
+
+    scannerAtivo.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 120 } },
+      async (codigo) => {
+        await scannerAtivo.stop();
+        readerEl.style.display = "none";
+        buscarProdutoPorCodigo(codigo, cardAlvoScanner);
+      },
+      () => {}
+    ).catch(() => {
+      alert("Permita o acesso à câmera ou abra o site via HTTPS.");
+      readerEl.style.display = "none";
+    });
+  }
+
+  async function buscarProdutoPorCodigo(ean, id) {
+    const nomeInput = document.getElementById("nome-" + id);
+    nomeInput.value = "Buscando " + ean + "...";
+    try {
+      const resp = await fetch("https://openfoodfacts.org" + ean + ".json");
+      const json = await resp.json();
+      if (json.status === 1 && json.product) {
+        const p = json.product;
+        nomeInput.value = p.product_name_pt || p.product_name || ("Produto " + ean);
+        if (p.quantity) {
+          const match = p.quantity.toLowerCase().match(/([\d.,]+)\s*(kg|g|ml|l)/);
+          if (match) {
+            document.getElementById("qtd-" + id).value = match[1].replace(",", ".");
+            document.getElementById("tipo-" + id).value = match[2];
+          }
+        }
+      } else {
+        nomeInput.value = "Cód. " + ean + " (preencha o nome)";
+      }
+    } catch (e) {
+      nomeInput.value = "Cód. " + ean;
+    }
+  }
+
+  function calcular() {
+    const cards = Array.from(document.querySelectorAll("#lista-itens .card"));
+    const itens = [];
+
+    cards.forEach((card, idx) => {
+      card.classList.remove("vencedor");
+      const id = card.id.split("-")[1];
+      const nome = document.getElementById("nome-" + id).value.trim() || ("Opção " + (idx + 1));
+      const preco = parseFloat(document.getElementById("preco-" + id).value);
+      const tipo = document.getElementById("tipo-" + id).value;
+      const qtd = parseFloat(document.getElementById("qtd-" + id).value);
+      const pesoUn = parseFloat(document.getElementById("pesoUn-" + id).value);
+
+      if (isNaN(preco) || isNaN(qtd) || preco <= 0 || qtd <= 0) return;
+
+      let qtdBase = qtd;
+      let unidadeBase = "un";
+
+      if (tipo === "g") { qtdBase = qtd / 1000; unidadeBase = "kg"; }
+      else if (tipo === "kg") { qtdBase = qtd; unidadeBase = "kg"; }
+      else if (tipo === "ml") { qtdBase = qtd / 1000; unidadeBase = "L"; }
+      else if (tipo === "l") { qtdBase = qtd; unidadeBase = "L"; }
+      else if (tipo === "un") {
+        if (!isNaN(pesoUn) && pesoUn > 0) { qtdBase = qtd * pesoUn; unidadeBase = "kg"; }
+        else { qtdBase = qtd; unidadeBase = "un"; }
+      }
+
+      const custoUnitario = preco / qtdBase;
+      document.getElementById("unit-" + id).innerText = "Custo base: R$ " + custoUnitario.toFixed(2) + " / " + unidadeBase;
+      itens.push({ id: id, nome: nome, preco: preco, qtdBase: qtdBase, unidadeBase: unidadeBase, custoUnitario: custoUnitario });
+    });
+
+    if (itens.length < 2) {
+      alert("Preencha pelo menos 2 opções válidas.");
+      return;
+    }
+
+    itens.sort((a, b) => a.custoUnitario - b.custoUnitario);
+    const melhor = itens[0];
+    const segundo = itens[1];
+    document.getElementById("card-" + melhor.id).classList.add("vencedor");
+
+    const economiaPct = (((segundo.custoUnitario - melhor.custoUnitario) / segundo.custoUnitario) * 100).toFixed(1);
+    const explicacao = "A melhor compra é " + melhor.nome + ", custando R$ " + melhor.custoUnitario.toFixed(2) + " por " + melhor.unidadeBase + ". " +
+      "Isso representa uma economia de " + economiaPct + "% em relação a " + segundo.nome + ", que sai a R$ " + segundo.custoUnitario.toFixed(2) + " por " + segundo.unidadeBase + ".";
+
+    const resEl = document.getElementById("resultado");
+    resEl.style.display = "block";
+    resEl.innerHTML =
+      "<strong>🏆 Melhor Opção: " + melhor.nome + "</strong><br/>" +
+      "<p>" + explicacao + "</p>" +
+      '<button type="button" class="voice" id="btn-falar">🔊 Ouvir Explicação (Francisca)</button>';
+
+    document.getElementById("btn-falar").onclick = function() { falar(explicacao); };
+    falar(explicacao);
+  }
+
+  function falar(texto) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const fala = new SpeechSynthesisUtterance(texto);
+    fala.lang = "pt-BR";
+    const vozes = window.speechSynthesis.getVoices();
+    const francisca = vozes.find(v => v.name.includes("Francisca") || (v.lang === "pt-BR" && v.name.includes("Natural")));
+    if (francisca) fala.voice = francisca;
+    window.speechSynthesis.speak(fala);
+  }
+
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  adicionarItem();
+  adicionarItem();
+</script>
+</body>
+</html>
