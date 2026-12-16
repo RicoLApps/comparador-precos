@@ -16,7 +16,7 @@
   <style>
     :root { --bg: #f1f5f9; --card: #ffffff; --primary: #0f766e; --win: #dcfce7; --win-border: #16a34a; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); margin: 0; padding: 14px; color: #1e293b; }
-    .container { max-width: 820px; margin: 0 auto; }
+    .container { max-width: 820px; margin: 0 auto; padding-bottom: 50px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     h1 { font-size: 1.3rem; margin: 0; color: var(--primary); }
     .resumo-topo { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -48,7 +48,10 @@
     .promo-box { background: #f8fafc; border: 1px dashed #94a3b8; padding: 8px; border-radius: 8px; margin-top: 8px; }
     .promo-title { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px; display: block; }
     .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 14px 0; }
-    #reader { width: 100%; margin-bottom: 12px; display: none; border-radius: 8px; overflow: hidden; }
+    #box-camera { display: none; background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 12px; text-align: center; }
+    #reader { width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+    #btn-topo { position: fixed; bottom: 18px; right: 16px; z-index: 999; width: auto; padding: 11px 15px; border-radius: 50px; background: #0f766e; color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none; }
+	#btn-fim { position: fixed; bottom: 18px; right: 112px; z-index: 999; width: auto; padding: 11px 15px; border-radius: 50px; background: #334155; color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
     .resultado-box { background: #fff; padding: 16px; border-radius: 10px; border-left: 5px solid var(--primary); line-height: 1.5; margin-bottom: 16px; }
     .lista-compras { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .item-lista { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
@@ -77,7 +80,6 @@
   </div>
 
   <div id="box-alerta-saldo" class="alerta-saldo saldo-ok" style="display:none;"></div>
-  <!-- Painel de Orçamento (Dinheiro, Cartões, Ticket, Carteira Digital) -->
   <div class="panel">
     <span class="panel-title">💰 Meu Orçamento (Dinheiro, Cartões, Ticket, Carteira Digital)</span>
     <div class="grid-3">
@@ -95,7 +97,6 @@
     <div id="lista-fontes-orcamento"></div>
   </div>
 
-  <!-- Painel de Encartes e Leitura de Print -->
   <div class="panel">
     <span class="panel-title">📰 1. Abrir Encartes de Ofertas</span>
     <div class="links-mercados">
@@ -113,7 +114,11 @@
     <small id="status-ocr">Recorte bem perto do nome e do preço para melhor leitura.</small>
   </div>
 
-  <div id="reader"></div>
+  <div id="box-camera">
+    <div id="reader"></div>
+    <button type="button" class="del" style="width:100%;padding:10px;" onclick="fecharScanner()">❌ Cancelar / Fechar Câmera</button>
+  </div>
+
   <div id="lista-itens"></div>
 
   <div class="actions">
@@ -135,6 +140,9 @@
     <div id="container-lista-compras"><small>Nenhum item adicionado ao carrinho ainda.</small></div>
   </div>
 </div>
+
+<button type="button" id="btn-topo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ Topo</button>
+<button type="button" id="btn-fim" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})">⬇️ Lista</button>
 <script>
   var contador = 0;
   var scannerAtivo = null;
@@ -569,42 +577,44 @@
     });
   }
 
-  async function abrirScanner(id) {
-    cardAlvoScanner = id;
+  async function fecharScanner() {
+    var boxCam = document.getElementById("box-camera");
     var readerEl = document.getElementById("reader");
-
     if (scannerAtivo) {
       try {
         await scannerAtivo.stop();
         await scannerAtivo.clear();
       } catch (e) {}
       scannerAtivo = null;
-      readerEl.innerHTML = "";
-      readerEl.style.display = "none";
+    }
+    readerEl.innerHTML = "";
+    boxCam.style.display = "none";
+  }
+
+  async function abrirScanner(id) {
+    cardAlvoScanner = id;
+    var boxCam = document.getElementById("box-camera");
+
+    if (scannerAtivo) {
+      await fecharScanner();
       return;
     }
 
-    readerEl.style.display = "block";
+    boxCam.style.display = "block";
+    boxCam.scrollIntoView({ behavior: "smooth", block: "center" });
     scannerAtivo = new Html5Qrcode("reader");
 
     scannerAtivo.start(
       { facingMode: "environment" },
       { fps: 10, qrbox: { width: 250, height: 120 } },
       async function(codigo) {
-        try {
-          await scannerAtivo.stop();
-          await scannerAtivo.clear();
-        } catch (e) {}
-        scannerAtivo = null;
-        readerEl.innerHTML = "";
-        readerEl.style.display = "none";
+        await fecharScanner();
         document.getElementById("codigo-" + cardAlvoScanner).value = codigo;
         buscarProdutoPorCodigo(codigo, cardAlvoScanner);
       },
       function() {}
     ).catch(function() {
-      scannerAtivo = null;
-      readerEl.style.display = "none";
+      fecharScanner();
       alert("Permita o acesso à câmera ou abra pelo link HTTPS do GitHub.");
     });
   }
@@ -718,6 +728,16 @@
     if (francisca) fala.voice = francisca;
     window.speechSynthesis.speak(fala);
   }
+
+  window.onscroll = function() {
+    var btnTopo = document.getElementById("btn-topo");
+    var btnFim = document.getElementById("btn-fim");
+    if (btnTopo) btnTopo.style.display = (window.scrollY > 220) ? "block" : "none";
+    if (btnFim) {
+      var pertoDoFim = (window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 120);
+      btnFim.style.display = pertoDoFim ? "none" : "block";
+    }
+  };
 
   window.speechSynthesis.onvoiceschanged = function() { window.speechSynthesis.getVoices(); };
   adicionarItem();
