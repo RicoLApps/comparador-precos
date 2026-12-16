@@ -30,7 +30,6 @@
     .panel { background: #e2e8f0; padding: 12px; border-radius: 10px; margin-bottom: 14px; }
     .panel-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; display: block; }
     .links-mercados { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .links-mercados a { background: #fff; color: #0f172a; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; border: 1px solid #cbd5e1; }
     .card { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 2px solid transparent; }
     .card.vencedor { background: var(--win); border-color: var(--win-border); }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -38,6 +37,7 @@
     .btn-add-cart { background: #15803d; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; width: auto; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr auto; gap: 6px; margin-bottom: 8px; }
+    .grid-merc { display: grid; grid-template-columns: 1fr 1.5fr auto; gap: 6px; margin-bottom: 8px; }
     .full { grid-column: 1 / -1; }
     input, select, button { padding: 9px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; width: 100%; box-sizing: border-box; }
     button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
@@ -104,15 +104,13 @@
   </div>
 
   <div class="panel">
-    <span class="panel-title">📰 1. Abrir Encartes de Ofertas</span>
-    <div class="links-mercados">
-      <a href="https://ofertas.novoatacarejo.com/" target="_blank">Novo Atacarejo</a>
-      <a href="https://www.assai.com.br/ofertas/pernambuco/assai-benfica" target="_blank">Assaí Benfica</a>
-      <a href="https://www.delivery.arcomix.com.br/institucional/pagina/encarte-semanal" target="_blank">Arco-Mix</a>
-      <a href="https://www.atacadao.com.br/institucional/nossas-lojas" target="_blank">Atacadão</a>
-      <a href="https://www.instagram.com/supermercadokairosmix/" target="_blank">📸 Kairós Mix (Insta)</a>
-      <a href="https://www.instagram.com/campeaoatacarejo/" target="_blank">📸 Campeão Atacarejo (Insta)</a>	  
+    <span class="panel-title">📰 1. Meus Mercados & Encartes Favoritos</span>
+    <div class="grid-merc">
+      <input id="novo-merc-nome" type="text" placeholder="Nome (ex: Mercado X)" />
+      <input id="novo-merc-url" type="url" placeholder="Link do site ou Instagram" />
+      <button type="button" style="width:auto;background:#0f766e;" onclick="salvarLinkMercado()">+ Salvar</button>
     </div>
+    <div id="links-mercados-usuario" class="links-mercados"></div>
 
     <span class="panel-title">🖼️ 2. Ler Oferta de Print / Foto do Encarte</span>
     <input type="file" id="foto-encarte" accept="image/*" style="display:none" onchange="lerPrintEncarte(event)" />
@@ -146,7 +144,6 @@
     </div>
     <div id="container-lista-compras"><small>Nenhum item adicionado ao carrinho ainda.</small></div>
 
-    <!-- Módulo Pós-Caixa: Conferência de Cupom Fiscal / Estorno SAC -->
     <div id="painel-cupom" class="painel-cupom">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong style="color:#0284c7;">🧾 Conferência Pós-Caixa (Estorno / SAC)</strong>
@@ -162,100 +159,165 @@
 
 <button type="button" id="btn-topo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ Topo</button>
 <button type="button" id="btn-fim" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})">⬇️ Lista</button>
-<body>
-<div class="container">
-  <div class="topbar">
-    <h1>🛒 Comparador de Preço Real</h1>
-    <div class="resumo-topo">
-      <div class="badge-topo badge-orc">
-        MEU ORÇAMENTO
-        <span id="total-orcamento">R$ 0,00</span>
-      </div>
-      <div class="badge-topo">
-        CARRINHO ATUAL
-        <span id="total-carrinho">R$ 0,00</span>
-      </div>
-    </div>
-  </div>
+<script>
+  var contador = 0;
+  var scannerAtivo = null;
+  var cardAlvoScanner = null;
+  var ultimaComparacaoTexto = "";
+  var ultimoRelatorioSacTexto = "";
+  var ultimoRelatorioSacVoz = "";
+  var carrinho = JSON.parse(localStorage.getItem("carrinho_comparador") || "[]");
+  var orcamentoFontes = JSON.parse(localStorage.getItem("orcamento_comparador") || "[]");
+  var meusMercados = JSON.parse(localStorage.getItem("mercados_usuario") || "[]");
 
-  <div id="box-alerta-saldo" class="alerta-saldo saldo-ok" style="display:none;"></div>
+  function salvarLinkMercado() {
+    var nome = document.getElementById("novo-merc-nome").value.trim();
+    var url = document.getElementById("novo-merc-url").value.trim();
+    if (!nome || !url) {
+      alert("Preencha o nome e o link do mercado.");
+      return;
+    }
+    if (!url.startsWith("http")) url = "https://" + url;
+    meusMercados.push({ mid: Date.now() + Math.random(), nome: nome, url: url });
+    document.getElementById("novo-merc-nome").value = "";
+    document.getElementById("novo-merc-url").value = "";
+    renderizarMercadosUsuario();
+  }
 
-  <div class="panel">
-    <span class="panel-title">💰 Meu Orçamento (Dinheiro, Cartões, Ticket, Carteira Digital)</span>
-    <div class="grid-3">
-      <select id="tipo-pagamento">
-        <option value="Dinheiro">💵 Dinheiro</option>
-        <option value="Crédito">💳 Cartão Crédito</option>
-        <option value="Débito">💳 Cartão Débito</option>
-        <option value="Ticket Alimentação">🎟️ Ticket Alimentação</option>
-        <option value="Carteira Digital">📱 Carteira Digital (PicPay/etc)</option>
-      </select>
-      <input id="nome-pagamento" type="text" placeholder="Identificação (ex: Nubank 1, Ticket 2)" />
-      <input id="valor-pagamento" type="number" step="0.01" placeholder="Valor (R$)" />
-      <button type="button" style="width:auto;background:#0284c7;" onclick="adicionarFonteOrcamento()">+ Adicionar</button>
-    </div>
-    <div id="lista-fontes-orcamento"></div>
-  </div>
+  function removerLinkMercado(mid) {
+    meusMercados = meusMercados.filter(function(m) { return m.mid !== mid; });
+    renderizarMercadosUsuario();
+  }
 
-  <div class="panel">
-    <span class="panel-title">📰 1. Abrir Encartes de Ofertas</span>
-    <div class="links-mercados">
-      <a href="https://novoatacarejo.com" target="_blank">Novo Atacarejo</a>
-      <a href="https://assai.com.br" target="_blank">Assaí Benfica</a>
-      <a href="https://arcomix.com.br" target="_blank">Arco-Mix</a>
-      <a href="https://atacadao.com.br" target="_blank">Atacadão</a>
-      <a href="https://instagram.com" target="_blank">📸 Kairós Mix (Insta)</a>
-      <a href="https://instagram.com" target="_blank">📸 Campeão Atacarejo (Insta)</a>
-    </div>
+  function renderizarMercadosUsuario() {
+    localStorage.setItem("mercados_usuario", JSON.stringify(meusMercados));
+    var el = document.getElementById("links-mercados-usuario");
+    if (meusMercados.length === 0) {
+      el.innerHTML = "<small>Nenhum mercado salvo ainda. Adicione acima os links dos seus mercados favoritos.</small>";
+      return;
+    }
+    el.innerHTML = meusMercados.map(function(m) {
+      return '<span class="chip-saldo">' +
+        '<a href="' + m.url + '" target="_blank" style="text-decoration:none;color:#0f172a;font-weight:700;">🔗 ' + m.nome + '</a>' +
+        ' <button type="button" style="background:#dc2626;width:auto;padding:2px 6px;font-size:11px;border-radius:50%;" onclick="removerLinkMercado(' + m.mid + ')">✕</button>' +
+      '</span>';
+    }).join("");
+  }
 
-    <span class="panel-title">🖼️ 2. Ler Oferta de Print / Foto do Encarte</span>
-    <input type="file" id="foto-encarte" accept="image/*" style="display:none" onchange="lerPrintEncarte(event)" />
-    <button type="button" class="ocr" onclick="document.getElementById('foto-encarte').click()">📸 Enviar Print ou Foto de Oferta</button>
-    <small id="status-ocr">Recorte bem perto do nome e do preço para melhor leitura.</small>
-  </div>
+  function adicionarFonteOrcamento() {
+    var tipo = document.getElementById("tipo-pagamento").value;
+    var nome = document.getElementById("nome-pagamento").value.trim();
+    var valor = parseFloat(document.getElementById("valor-pagamento").value);
 
-  <div id="box-camera">
-    <div id="reader"></div>
-    <button type="button" class="del" style="width:100%;padding:10px;" onclick="fecharScanner()">❌ Cancelar / Fechar Câmera</button>
-  </div>
+    if (isNaN(valor) || valor <= 0) {
+      alert("Digite um valor válido maior que zero para adicionar ao orçamento.");
+      return;
+    }
 
-  <div id="lista-itens"></div>
+    orcamentoFontes.push({
+      oid: Date.now() + Math.random(),
+      tipo: tipo,
+      nome: nome || tipo,
+      valor: valor
+    });
 
-  <div class="actions">
-    <button type="button" class="sec" onclick="adicionarItem()">+ Opção (máx. 5)</button>
-    <button type="button" style="background:#d97706;" onclick="limparTodasOpcoes()">🧹 Limpar Campos</button>
-    <button type="button" onclick="calcular()">Calcular Melhor</button>
-  </div>
+    document.getElementById("nome-pagamento").value = "";
+    document.getElementById("valor-pagamento").value = "";
+    salvarERenderizarOrcamento();
+  }
 
-  <div id="resultado" class="resultado-box" style="display:none;"></div>
+  function removerFonteOrcamento(oid) {
+    orcamentoFontes = orcamentoFontes.filter(function(f) { return f.oid !== oid; });
+    salvarERenderizarOrcamento();
+  }
 
-  <div class="lista-compras">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-      <strong style="font-size:1.05rem;color:#0f766e;">📋 Minha Lista de Compras</strong>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" style="background:#0284c7;width:auto;padding:6px 10px;font-size:13px;" onclick="abrirConferenciaCupom()">🧾 Conferir Cupom / Estorno</button>
-        <button type="button" style="background:#16a34a;width:auto;padding:6px 10px;font-size:13px;" onclick="enviarListaWhatsApp()">📲 Enviar Lista</button>
-        <button type="button" class="del" onclick="limparListaCompleta()">Limpar Tudo</button>
-      </div>
-    </div>
-    <div id="container-lista-compras"><small>Nenhum item adicionado ao carrinho ainda.</small></div>
+  function calcularTotalOrcamento() {
+    var soma = 0;
+    orcamentoFontes.forEach(function(f) { soma += f.valor; });
+    return soma;
+  }
 
-    <!-- Módulo Pós-Caixa: Conferência de Cupom Fiscal / Estorno SAC -->
-    <div id="painel-cupom" class="painel-cupom">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:#0284c7;">🧾 Conferência Pós-Caixa (Estorno / SAC)</strong>
-        <button type="button" class="del" onclick="document.getElementById('painel-cupom').style.display='none'">✕</button>
-      </div>
-      <small style="margin-bottom:10px;">Digite abaixo o valor que saiu impresso no cupom fiscal para cada item (deixe em branco se bateu igual):</small>
-      <div id="lista-itens-cupom"></div>
-      <button type="button" style="background:#0284c7;margin-top:10px;" onclick="gerarRelatorioEstorno()">🔍 Verificar Diferenças e Gerar Prova SAC</button>
-      <div id="resultado-sac"></div>
-    </div>
-  </div>
-</div>
+  function salvarERenderizarOrcamento() {
+    localStorage.setItem("orcamento_comparador", JSON.stringify(orcamentoFontes));
+    var listaEl = document.getElementById("lista-fontes-orcamento");
+    var totalOrc = calcularTotalOrcamento();
+    document.getElementById("total-orcamento").innerText = "R$ " + totalOrc.toFixed(2).replace(".", ",");
 
-<button type="button" id="btn-topo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ Topo</button>
-<button type="button" id="btn-fim" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})">⬇️ Lista</button>
+    var somaAtiva = 0;
+    carrinho.forEach(function(i) { if (!i.pausado) somaAtiva += i.total; });
+    var falta = somaAtiva - totalOrc;
+    var podeCompletar = ["Débito", "Carteira Digital", "Dinheiro"];
+
+    if (orcamentoFontes.length === 0) {
+      listaEl.innerHTML = "<small>Nenhuma forma de pagamento adicionada ainda.</small>";
+    } else {
+      listaEl.innerHTML = orcamentoFontes.map(function(f) {
+        var btnDif = "";
+        if (falta > 0.009 && podeCompletar.indexOf(f.tipo) !== -1) {
+          var faltaFmt = falta.toFixed(2).replace(".", ",");
+          btnDif = ' <button type="button" style="background:#0284c7;width:auto;padding:4px 8px;font-size:10px;border-radius:6px;line-height:1.15;" onclick="completarDiferencaFonte(' + f.oid + ', ' + falta.toFixed(2) + ')">+ Adicionar<br/>DIFERENÇA: R$ ' + faltaFmt + '</button>';
+        }
+        return '<span class="chip-saldo">' +
+          '<b>' + f.tipo + '</b> (' + f.nome + '): R$ ' + f.valor.toFixed(2).replace(".", ",") +
+          ' <button type="button" style="background:#dc2626;width:auto;padding:2px 6px;font-size:11px;border-radius:50%;" onclick="removerFonteOrcamento(' + f.oid + ')">✕</button>' +
+          btnDif +
+        '</span>';
+      }).join("");
+    }
+    atualizarStatusSaldo();
+  }
+
+  function completarDiferencaFonte(oid, valorSugerido) {
+    var fonte = orcamentoFontes.find(function(f) { return f.oid === oid; });
+    if (!fonte) return;
+    var entrada = prompt(
+      "Quanto entrou em " + fonte.tipo + " (" + fonte.nome + ")?\n(Edite caso tenha recebido nota ou moeda arredondada)",
+      valorSugerido.toFixed(2).replace(".", ",")
+    );
+    if (entrada === null) return;
+    var extra = parseFloat(entrada.replace(",", "."));
+    if (isNaN(extra) || extra <= 0) {
+      alert("Digite um valor válido.");
+      return;
+    }
+    fonte.valor += extra;
+    salvarERenderizarOrcamento();
+  }
+
+  function atualizarStatusSaldo() {
+    var box = document.getElementById("box-alerta-saldo");
+    var totalOrc = calcularTotalOrcamento();
+    var somaAtiva = 0;
+    carrinho.forEach(function(i) { if (!i.pausado) somaAtiva += i.total; });
+
+    if (totalOrc <= 0 && somaAtiva <= 0) {
+      box.style.display = "none";
+      return;
+    }
+
+    box.style.display = "block";
+    var diferenca = totalOrc - somaAtiva;
+
+    if (diferenca >= -0.009) {
+      var livre = Math.max(0, diferenca);
+      box.className = "alerta-saldo saldo-ok";
+      box.innerHTML = "✅ Fique tranquilo! Ainda tem <b>R$ " + livre.toFixed(2).replace(".", ",") + "</b> livre para compra.";
+    } else {
+      var falta = Math.abs(diferenca);
+      var faltaFormatada = falta.toFixed(2).replace(".", ",");
+      box.className = "alerta-saldo saldo-estouro";
+      box.innerHTML = "⚠️ Olha, o valor das compras passou do orçamento em <b>R$ " + faltaFormatada + "</b>! " +
+        "As opções são tirar um ou mais produtos (você pode usar <b>'⏸️ Tirar Temp.'</b> para ver qual é a melhor opção) ou conseguir valor com terceiros para a compra ser concluída." +
+        '<div style="margin-top:8px;">' +
+          '<button type="button" style="background:#16a34a;width:auto;padding:7px 12px;font-size:13px;" onclick="pedirPixWhatsApp(\'' + faltaFormatada + '\')">📲 Pedir Pix de R$ ' + faltaFormatada + ' no WhatsApp</button>' +
+        '</div>';
+    }
+  }
+
+  function pedirPixWhatsApp(valorFaltante) {
+    var msg = "Passando as compras aqui no supermercado e passei do valor em R$ " + valorFaltante + ". Pode me enviar um Pix para completar?";
+    window.open("https://wa.me" + "/?text=" + encodeURIComponent(msg), "_blank");
+  }
   function adicionarItem(dados) {
     if (!dados) dados = {};
     var lista = document.getElementById("lista-itens");
@@ -280,7 +342,7 @@
         '</div>' +
       '</div>' +
       '<div class="grid">' +
-        '<input class="full" id="mercado-' + id + '" type="text" placeholder="Mercado (ex: Assaí, Novo Atacarejo)" />' +
+        '<input class="full" id="mercado-' + id + '" type="text" placeholder="Mercado (ex: Mercado A, Mercado B)" />' +
         '<input id="nome-' + id + '" type="text" placeholder="Produto (ex: Frango, Biscoito)" value="' + (dados.nome || "") + '" />' +
         '<input id="codigo-' + id + '" type="text" placeholder="Código do produto (opcional)" />' +
         '<input id="preco-' + id + '" type="number" step="0.01" placeholder="Preço (R$)" value="' + (dados.preco || "") + '" oninput="atualizarCard(' + id + ')" />' +
@@ -571,7 +633,7 @@
         totalEstorno += diff;
         divergencias.push({
           produto: item.produto,
-          codigo: item.codigo || "S/ Cód",
+          codigo: item.codigo || "sem código",
           qtd: item.qtdDesc,
           esperado: item.total,
           cobrado: valCupom,
@@ -582,7 +644,9 @@
 
     var resSac = document.getElementById("resultado-sac");
     if (divergencias.length === 0) {
-      resSac.innerHTML = '<div class="alerta-saldo saldo-ok" style="margin-top:10px;">✅ Nenhuma diferença encontrada entre a sua lista e os valores digitados do cupom!</div>';
+      var msgOk = "Nenhuma diferença encontrada entre a sua lista e os valores digitados do cupom.";
+      resSac.innerHTML = '<div class="alerta-saldo saldo-ok" style="margin-top:10px;">✅ ' + msgOk + '</div>';
+      falar(msgOk);
       return;
     }
 
@@ -597,8 +661,16 @@
         " vs Cupom R$ " + d.cobrado.toFixed(2).replace(".", ",") + " (Dif: R$ " + d.diff.toFixed(2).replace(".", ",") + ")";
     }).join("\n");
 
+    var linhasVoz = divergencias.map(function(d) {
+      var acao = d.diff > 0 ? ("cobrado a mais em R$ " + d.diff.toFixed(2)) : ("cobrado a menos em R$ " + Math.abs(d.diff).toFixed(2));
+      return d.produto + ", código " + d.codigo + ", valor anunciado R$ " + d.esperado.toFixed(2) + ", valor no cupom R$ " + d.cobrado.toFixed(2) + ", " + acao;
+    }).join(". ");
+
     ultimoRelatorioSacTexto = "🧾 *CONFERÊNCIA DE CUPOM / SOLICITAÇÃO DE ESTORNO*\n\n" +
       linhasWpp + "\n\n💰 *Diferença Total a Estornar: R$ " + totalEstorno.toFixed(2).replace(".", ",") + "*";
+
+    ultimoRelatorioSacVoz = "Atenção para conferência do cupom fiscal. " + linhasVoz +
+      ". Diferença total a estornar: R$ " + totalEstorno.toFixed(2) + ".";
 
     resSac.innerHTML =
       '<div class="relatorio-sac">' +
@@ -608,7 +680,10 @@
         '<strong>💰 Saldo Total da Diferença: R$ ' + totalEstorno.toFixed(2).replace(".", ",") + '</strong>' +
         '<div id="qrcode-sac"></div>' +
         '<small style="text-align:center;">Aponte a câmera ou leitor do SAC no QR Code acima para ler o resumo.</small>' +
-        '<button type="button" class="wpp" onclick="enviarSacWhatsApp()">📲 Enviar Relatório SAC (WhatsApp)</button>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">' +
+          '<button type="button" class="voice" style="margin-top:0;" onclick="falar(ultimoRelatorioSacVoz)">🔊 Ouvir Divergência</button>' +
+          '<button type="button" class="wpp" style="margin-top:0;" onclick="enviarSacWhatsApp()">📲 Enviar WhatsApp</button>' +
+        '</div>' +
       '</div>';
 
     if (typeof QRCode !== "undefined") {
@@ -618,6 +693,7 @@
         height: 170
       });
     }
+    falar(ultimoRelatorioSacVoz);
   }
 
   function enviarSacWhatsApp() {
@@ -857,6 +933,7 @@
   window.speechSynthesis.onvoiceschanged = function() { window.speechSynthesis.getVoices(); };
   adicionarItem();
   adicionarItem();
+  renderizarMercadosUsuario();
   salvarERenderizarCarrinho();
 </script>
 </body>
