@@ -23,11 +23,12 @@
     .badge-topo { background: #facc15; color: #1e293b; padding: 6px 10px; border-radius: 10px; font-weight: 800; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); font-size: 0.74rem; cursor: pointer; }
     .badge-topo span { display: block; font-size: 0.98rem; color: #0f172a; }
     .badge-orc { background: #bae6fd; }
-    .nav-acoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    @media (max-width: 600px) { .nav-acoes { grid-template-columns: 1fr 1fr; } }
+    .nav-acoes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+    @media (max-width: 640px) { .nav-acoes { grid-template-columns: 1fr 1fr; } }
     .btn-nova { background: #e11d48; font-size: 12px; padding: 9px 6px; }
     .btn-hist { background: #d97706; font-size: 12px; padding: 9px 6px; }
     .btn-plan { background: #15803d; font-size: 12px; padding: 9px 6px; }
+    .btn-wake { background: #475569; font-size: 12px; padding: 9px 6px; }
     .btn-sobre { background: #1e293b; font-size: 12px; padding: 9px 6px; }
     .acc-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; border-radius: 10px; font-size: 0.92rem; font-weight: 800; margin-bottom: 8px; text-align: left; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .acc-loja { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
@@ -42,6 +43,8 @@
     .alerta-saldo { padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; margin-bottom: 10px; line-height: 1.4; }
     .saldo-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .saldo-estouro { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .radar-box { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; margin-top: 6px; display: none; line-height: 1.4; }
+    .radar-ok { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
     .tabs-add { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
     @media (max-width: 600px) { .tabs-add { grid-template-columns: 1fr 1fr; } }
     .tab-btn { background: #cbd5e1; color: #1e293b; font-size: 12px; padding: 8px 6px; border-radius: 6px; font-weight: 700; }
@@ -73,8 +76,9 @@
     .item-lista { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; flex-wrap: wrap; }
     .item-lista.pausado { opacity: 0.5; background: #f8fafc !important; text-decoration: line-through; }
     .item-info { flex: 1; min-width: 190px; font-size: 13.5px; }
-    .item-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+    .item-btns { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .btn-pause { background: #d97706; width: auto; padding: 6px 9px; font-size: 12px; }
+    .div-inline-box { background: #fff; border: 2px solid #0284c7; border-radius: 8px; padding: 6px 8px; margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; box-sizing: border-box; }
     .chip-saldo { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; padding: 5px 9px; border-radius: 20px; font-size: 12px; margin: 3px; flex-wrap: wrap; }
     .radio-loja { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 2px solid #cbd5e1; padding: 6px 11px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; margin: 3px; }
     .radio-loja.selecionada { border-color: #d97706; background: #fef9c3; color: #92400e; }
@@ -97,7 +101,7 @@
   <div class="topbar">
     <h1>🛒 PRLC <span style="font-size:0.85rem;font-weight:600;color:#334155;">| Preço Real: Lista & Caixa</span></h1>
     <div class="resumo-topo">
-      <div class="badge-topo badge-orc" onclick="toggleGaveta('box-orcamento')">
+      <div class="badge-topo badge-orc" onclick="abrirGavetaERolar('box-orcamento')">
         💰 ORÇAMENTO ▾
         <span id="total-orcamento">R$ 0,00</span>
       </div>
@@ -113,6 +117,7 @@
     <button type="button" class="btn-nova" onclick="iniciarNovaCompra()">🆕 NOVA COMPRA</button>
     <button type="button" class="btn-hist" onclick="toggleGaveta('box-historico')">📜 HISTÓRICO</button>
     <button type="button" class="btn-plan" onclick="toggleGaveta('box-planejamento')">📝 LISTA <span id="contador-plan">0000/0000</span></button>
+    <button type="button" id="btn-wakelock" class="btn-wake" onclick="alternarTelaAcesa()">🔆 TELA ACESA</button>
     <button type="button" class="btn-sobre" onclick="toggleGaveta('box-sobre')">ℹ️ SOBRE</button>
   </div>
 
@@ -120,7 +125,7 @@
   <div id="box-sobre" class="drawer-box">
     <strong>💛 Feito de Consumidor para Consumidor</strong><br/>
     Este aplicativo não foi criado por uma grande empresa, mas por um consumidor real que pesquisava preços indo a vários supermercados — gastando passagem (muitas vezes indo a pé), energia de manhãs e tardes inteiras que poderiam ser desfrutadas do meu próprio descanso e hobbies, convivência familiar e pets — apenas para fazer as compras caberem no orçamento. Foi desenvolvido com carinho e atenção pensando em você.<br/><br/>
-    <strong>✅ O que ele faz:</strong> Planeja sua lista antes de sair, compara preços reais (na mesma loja ou contra concorrentes), calcula descontos de atacado, controla seu orçamento, soma sacolas/ecobags, registra o pagamento no caixa e audita divergências no cupom fiscal (Art. 35 do CDC).<br/>
+    <strong>✅ O que ele faz:</strong> Planeja sua lista antes de sair, compara preços reais (na mesma loja, contra concorrentes, bandejas de ovos, sabão em pó, latas/packs e papel higiênico), detecta <b>reduflação</b> e variação de preço entre compras, calcula descontos de atacado, controla seu orçamento, soma sacolas/ecobags, registra o pagamento no caixa e audita divergências na hora ou no cupom fiscal (Art. 35 do CDC).<br/>
     <strong>🚫 O que ele NÃO faz:</strong> Não vende produtos, não substitui a nota fiscal oficial e não envia seus dados para servidores externos.<br/>
     <strong>⚖️ Uso Consciente:</strong> Utilize esta ferramenta com honestidade e sabedoria para proteger seu bolso e exigir seus direitos de forma justa, sem tentar explorar falhas ou prejudicar comerciantes.
   </div>
@@ -156,7 +161,7 @@
   <!-- Alerta de Saldo Dinâmico -->
   <div id="box-alerta-saldo" class="alerta-saldo saldo-ok" style="display:none;"></div>
 
-  <!-- BOTÃO-GAVETA 1: Loja Atual Unificada (Cadastrar + Selecionar) -->
+  <!-- BOTÃO-GAVETA 1: Loja Atual Unificada -->
   <button type="button" class="acc-btn acc-loja" onclick="toggleGaveta('corpo-loja')">
     <span>🏪 Loja Atual: <span id="resumo-btn-loja">Nenhuma selecionada</span></span>
     <span>▾</span>
@@ -204,7 +209,6 @@
   </div>
 
   <datalist id="sugestoes-produtos"></datalist>
-
   <!-- BOTÃO-GAVETA 3: Adicionar Produto ao Carrinho -->
   <button type="button" class="acc-btn acc-add" onclick="toggleGaveta('corpo-add')">
     <span>➕ Adicionar Produto ao Carrinho</span>
@@ -221,17 +225,18 @@
     <!-- Aba Rápida -->
     <div id="form-add-rap">
       <div class="grid" style="margin-bottom:6px;">
-        <input id="rap-nome" type="text" list="sugestoes-produtos" placeholder="Produto (ex: Charque, Pão, Laranja)" />
+        <input id="rap-nome" type="text" list="sugestoes-produtos" placeholder="Produto (ex: Charque, Pão, Laranja)" oninput="verificarRadarRapido()" />
         <select id="rap-tipo" onchange="ajustarRapido()">
           <option value="direto">🔴 Bandeja / Peça Única (Preço Direto)</option>
           <option value="un">🔵 Unidade Fixa (un - com - +)</option>
           <option value="moi">🟣 Mói / Molho / Pacote Fixo (com - +)</option>
           <option value="kg">🟣 Peso na Balança (kg - sem - +)</option>
         </select>
-        <input id="rap-preco" type="number" step="0.01" placeholder="Preço (R$)" />
-        <input id="rap-qtd" type="number" step="1" min="1" value="1" disabled placeholder="Peça única (1)" oninput="validarRapido()" />
+        <input id="rap-preco" type="number" step="0.01" placeholder="Preço (R$)" oninput="verificarRadarRapido()" />
+        <input id="rap-qtd" type="number" step="1" min="1" value="1" disabled placeholder="Peça única (1)" oninput="validarRapido();verificarRadarRapido()" />
       </div>
-      <div style="display:flex;gap:6px;">
+      <div id="radar-rap" class="radar-box"></div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
         <button type="button" style="background:#15803d;" onclick="adicionarRapidoCarrinho()">+ Adicionar à Lista</button>
         <button type="button" style="background:#d97706;width:auto;" onclick="limparRapido()">Limpar</button>
       </div>
@@ -262,8 +267,8 @@
       <div class="grid">
         <input id="det-nome" type="text" list="sugestoes-produtos" placeholder="Nome do produto" oninput="atualizarDetalhado()" />
         <input id="det-marca" type="text" placeholder="Marca (opcional)" />
-        <input id="det-codbar" type="text" placeholder="Código de barras EAN (opcional)" />
-        <input id="det-codloja" type="text" placeholder="Código interno loja (opcional)" />
+        <input id="det-codbar" type="text" placeholder="Código de barras EAN (opcional)" oninput="atualizarDetalhado()" />
+        <input id="det-codloja" type="text" placeholder="Código interno loja (opcional)" oninput="atualizarDetalhado()" />
         <input id="det-preco" type="number" step="0.01" placeholder="Preço (R$)" oninput="atualizarDetalhado()" />
         <select id="det-modo-preco" onchange="atualizarDetalhado()">
           <option value="unit">Preço é de 1 un / 1 kg / 1 mói</option>
@@ -271,16 +276,16 @@
         </select>
 
         <div id="bloco-medida-det" class="full" style="background:#f8fafc;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-          <small style="margin:0 0 6px;color:#b45309;">⚠️ Peso ou volume de <b>1 única embalagem</b> (multiplica pela quantidade):</small>
+          <small style="margin:0 0 6px;color:#b45309;">⚠️ Peso, volume ou unidades internas de <b>1 única embalagem</b> (para detectar reduflação e preço por un/kg/L):</small>
           <div class="grid">
             <select id="det-tipo-medida" onchange="atualizarDetalhado()">
-              <option value="un">Sem peso/volume (só unidades)</option>
+              <option value="un">Unidades internas (ex: 20 ovos, 12 rolos)</option>
               <option value="g">Peso em Gramas (g)</option>
               <option value="kg">Peso em Quilos (kg)</option>
               <option value="ml">Volume em Mililitros (ml)</option>
               <option value="l">Volume em Litros (L)</option>
             </select>
-            <input id="det-val-medida" type="number" step="0.001" placeholder="Ex: 400 (g) ou 2 (L)" oninput="atualizarDetalhado()" />
+            <input id="det-val-medida" type="number" step="0.001" placeholder="Ex: 20 (ovos), 400 (g) ou 2 (L)" oninput="atualizarDetalhado()" />
           </div>
         </div>
 
@@ -304,8 +309,9 @@
         </div>
       </div>
 
-      <small id="resumo-det" style="margin:8px 0;color:#0f766e;">Custo base: —</small>
-      <button type="button" style="background:#15803d;" onclick="adicionarDetalhadoCarrinho()">+ Adicionar Produto à Lista</button>
+      <small id="resumo-det" style="margin:8px 0 4px;color:#0f766e;">Custo base: —</small>
+      <div id="radar-det" class="radar-box"></div>
+      <button type="button" style="background:#15803d;margin-top:8px;" onclick="adicionarDetalhadoCarrinho()">+ Adicionar Produto à Lista</button>
     </div>
   </div>
 
@@ -315,12 +321,23 @@
     <button type="button" class="del" style="width:100%;padding:10px;" onclick="fecharScanner()">❌ Cancelar / Fechar Câmera</button>
   </div>
 
-  <!-- BOTÃO-GAVETA 4: Comparar Preços (Começa Minimizado) -->
+  <!-- BOTÃO-GAVETA 4: Comparar Preços & Caça-Reduflação -->
   <button type="button" class="acc-btn acc-comp" onclick="toggleGaveta('corpo-comp')">
-    <span>⚖️ Comparar Preços & Ler Encarte</span>
+    <span>⚖️ Comparar Preços (Ovos, Sabão, Packs & Encarte)</span>
     <span>▾</span>
   </button>
   <div id="corpo-comp" class="acc-body" style="display:none;background:#f0fdfa;border-color:#5eead4;">
+    <div style="margin-bottom:8px;padding:8px;background:#fff;border-radius:8px;border:1px solid #cbd5e1;">
+      <span style="font-size:12px;font-weight:700;display:block;margin-bottom:5px;">🎯 Escolha um Preset Inteligente (Opcional — preenche as medidas típicas):</span>
+      <select id="preset-comparador" onchange="aplicarPresetComparador()">
+        <option value="geral">📦 Geral / Peso / Volume / Unidades</option>
+        <option value="ovos">🥚 Bandejas de Ovos (1, 6, 10, 12, 15, 18, 20, 24, 30 un)</option>
+        <option value="sabao">🧼 Sabão em Pó / Refil (400g, 500g, 800g, 1kg, 1,6kg, 2kg, 3kg, 5kg)</option>
+        <option value="bebidas">🥤 Bebidas / Latas / Latões / Packs (220ml a 3L + Pack)</option>
+        <option value="papel">🧻 Papel Higiênico (Rolos 4 a 32 × 20m, 30m, 40m, 60m)</option>
+      </select>
+    </div>
+
     <div style="margin-bottom:10px;padding:8px;background:#fff;border-radius:8px;border:1px solid #cbd5e1;">
       <span style="font-size:12px;font-weight:700;display:block;margin-bottom:5px;">🖼️ Ler Oferta de Print / Foto do Encarte</span>
       <input type="file" id="foto-encarte" accept="image/*" style="display:none" onchange="lerPrintEncarte(event)" />
@@ -346,7 +363,7 @@
     <div id="resultado" style="display:none;background:#fff;padding:12px;border-radius:8px;border:1px solid #cbd5e1;"></div>
   </div>
 
-  <!-- BOTÃO-GAVETA 5: Carrinho Atual (Recolhível para compras longas) -->
+  <!-- BOTÃO-GAVETA 5: Carrinho Atual (com Modo Divergência Instantânea) -->
   <button type="button" class="acc-btn acc-cart" onclick="toggleGaveta('corpo-carrinho')">
     <span>🛒 Minha Lista (Carrinho): <span id="resumo-btn-cart">0 itens • R$ 0,00</span></span>
     <span>▾</span>
@@ -356,13 +373,15 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
         <small id="data-compra-atual" style="margin:0;font-size:12px;"></small>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button type="button" class="sec" style="width:auto;padding:5px 9px;font-size:12px;" onclick="imprimirSecao('box-lista-compras')">📄 PDF</button>
+          <button type="button" id="btn-modo-div" style="background:#0284c7;width:auto;padding:5px 9px;font-size:12px;" onclick="alternarModoDivergencia()">⚖️ DIVERGÊNCIA</button>
+          <button type="button" class="sec" style="width:auto;padding:5px 9px;font-size:12px;" onclick="imprimirSecao('box-lista-compras')">📄 PDF Lista</button>
           <button type="button" style="background:#16a34a;width:auto;padding:5px 9px;font-size:12px;" onclick="enviarListaWhatsApp()">📲 WhatsApp</button>
-          <button type="button" class="del" style="padding:5px 9px;font-size:12px;" onclick="limparListaCompleta()">Limpar</button>
+          <button type="button" class="del" style="padding:5px 9px;font-size:12px;" onclick="limparListaCompleta()">Limpar (desistência)</button>
         </div>
       </div>
       <div id="container-lista-compras"><small>Nenhum item adicionado ao carrinho ainda.</small></div>
     </div>
+    <button type="button" style="background:#0f766e;margin-top:8px;" onclick="irParaSacolasEPagamento()">➡️ Ir para Sacolas & Pagamento</button>
   </div>
 
   <!-- BOTÃO-GAVETA 6: Sacolas Gratuitas, Pagas e Ecobags -->
@@ -378,7 +397,6 @@
       <span id="val-total-sacolas" style="color:#6b21a8;">Total Sacolas: R$ 0,00</span>
     </div>
   </div>
-
   <!-- BOTÃO-GAVETA 7: Pagamento no Caixa, Dossiê de Provas e Finalização -->
   <button type="button" class="acc-btn acc-pag" onclick="toggleGaveta('corpo-pagamento')">
     <span>💳 Pagamento & ✅ Finalizar: <span id="resumo-btn-pag">R$ 0,00</span></span>
@@ -412,7 +430,10 @@
           <button type="button" style="background:#0284c7;font-size:12px;" onclick="abrirScanner('nfce')">📷 Ler QR Cupom Fiscal</button>
         </div>
       </div>
-      <input id="chave-nfce-compra" type="text" style="margin-top:6px;font-size:12px;" placeholder="Link QR ou Chave de Acesso 44 dígitos da NFC-e (opcional)" oninput="salvarChaveNfce(this.value)" />
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <input id="chave-nfce-compra" type="text" style="font-size:12px;" placeholder="Link QR ou Chave 44 dígitos da NFC-e (opcional)" oninput="salvarChaveNfce(this.value)" />
+        <button type="button" class="sec" style="width:auto;padding:6px 10px;font-size:12px;" onclick="abrirNotaSefaz()" title="Abrir link da nota no navegador">🌐 Nota</button>
+      </div>
       <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#b45309;font-weight:700;cursor:pointer;">
         <input type="checkbox" id="chk-incluir-fotos-pdf" style="width:auto;" checked />
         <span>Incluir fotos anexadas no PDF/Histórico (⚠️ deixa o arquivo PDF mais pesado)</span>
@@ -420,13 +441,13 @@
       <div id="lista-fotos-letreiro" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></div>
     </div>
 
-    <!-- Botões Finais: Salvar no Histórico e Conferir Cupom SAC -->
+    <!-- Botões Finais -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
       <button type="button" style="background:#0284c7;" onclick="finalizarESalvarHistorico()">💾 Finalizar & Salvar no Histórico</button>
       <button type="button" class="sec" onclick="abrirConferenciaCupom()">🧾 Conferir Cupom Fiscal (SAC)</button>
     </div>
 
-    <!-- Módulo Pós-Caixa: Conferência de Cupom Fiscal / Estorno SAC -->
+    <!-- Módulo Pós-Caixa -->
     <div id="painel-cupom" class="painel-cupom">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong style="color:#0284c7;">🧾 Conferência Pós-Caixa (Estorno / SAC)</strong>
@@ -443,18 +464,18 @@
 <button type="button" id="btn-topo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ Topo</button>
 <button type="button" id="btn-fim" onclick="abrirGavetaERolar('corpo-pagamento')">⬇️ Caixa</button>
 
-
 <script>
   var contador = 0;
   var scannerAtivo = null;
   var cardAlvoScanner = null;
   var abaAdicaoAtual = "rap";
   var modoComparacao = "mesma";
+  var modoDivergenciaAtivo = false;
+  var wakeLockObj = null;
   var ultimaComparacaoTexto = "";
   var ultimoRelatorioSacTexto = "";
   var ultimoRelatorioSacVoz = "";
   var fotosPlacasTemp = {};
-
   var carrinho = JSON.parse(localStorage.getItem("prlc_carrinho") || "[]");
   var orcamentoFontes = JSON.parse(localStorage.getItem("prlc_orcamento") || "[]");
   var meusMercados = JSON.parse(localStorage.getItem("prlc_mercados") || "[]");
@@ -466,6 +487,7 @@
   var chaveNfceAtual = localStorage.getItem("prlc_chave_nfce") || "";
   var dataInicioCompra = localStorage.getItem("prlc_data_compra") || "";
   var lojaAtualCompra = localStorage.getItem("prlc_loja_atual") || "";
+  var alertasReduflacaoCompra = new Array();
 
   var sacolasConfig = JSON.parse(localStorage.getItem("prlc_sacolas") || JSON.stringify([
     { id: "gra", nome: "🎁 Sacola Gratuita (Cortesia)", preco: 0.00, qtd: 0, gratis: true },
@@ -490,17 +512,96 @@
     "Sabonete", "Creme Dental", "Shampoo", "Vassoura", "Fósforo", "Pano de Prato", "Pregador de Roupa"
   ];
 
-  function salvarNoCatalogoOffline(codbar, codloja, nome, marca, tipoMed, valMed) {
-    if (!nome) return;
-    if (codbar) {
-      catalogoCodigos[codbar] = { nome: nome, marca: marca || "", tipoMed: tipoMed || "un", valMed: valMed || "" };
+  async function alternarTelaAcesa() {
+    var btn = document.getElementById("btn-wakelock");
+    if (!("wakeLock" in navigator)) {
+      alert("Seu navegador não suporta trava automática de tela. Ajuste o tempo de tela nas configurações do celular.");
+      return;
     }
-    if (codloja && lojaAtualCompra) {
-      catalogoCodigos[lojaAtualCompra + "::" + codloja] = { nome: nome, marca: marca || "", tipoMed: tipoMed || "un", valMed: valMed || "" };
+    if (wakeLockObj) {
+      try { await wakeLockObj.release(); } catch (e) {}
+      wakeLockObj = null;
+      btn.style.background = "#475569";
+      btn.innerText = "🔆 TELA ACESA";
+    } else {
+      try {
+        wakeLockObj = await navigator.wakeLock.request("screen");
+        btn.style.background = "#0f766e";
+        btn.innerText = "☀️ TELA FIXA ON";
+      } catch (e) {
+        alert("Não foi possível ativar a tela acesa agora.");
+      }
     }
-    localStorage.setItem("prlc_catalogo_ean", JSON.stringify(catalogoCodigos));
   }
 
+  function normalizarChaveProduto(txt) {
+    return (txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, "").trim();
+  }
+
+  function converterParaBaseComparavel(tipoMed, valMed) {
+    var v = parseFloat(valMed);
+    if (isNaN(v) || v <= 0) return null;
+    if (tipoMed === "g") return { val: v / 1000, un: "kg", bruto: v + "g" };
+    if (tipoMed === "kg") return { val: v, un: "kg", bruto: v + "kg" };
+    if (tipoMed === "ml") return { val: v / 1000, un: "L", bruto: v + "ml" };
+    if (tipoMed === "l") return { val: v, un: "L", bruto: v + "L" };
+    return { val: v, un: "un", bruto: v + " un" };
+  }
+
+  function analisarRadarProduto(codbar, codloja, nome, precoUnit, tipoMed, valMed) {
+    var chaveNome = "nome::" + normalizarChaveProduto(nome);
+    var antigo = (codbar && catalogoCodigos[codbar]) ||
+                 (codloja && lojaAtualCompra && catalogoCodigos[lojaAtualCompra + "::" + codloja]) ||
+                 catalogoCodigos[chaveNome];
+
+    if (!antigo || !antigo.ultimoPreco || antigo.ultimoPreco <= 0) return null;
+
+    var diasPassados = antigo.ultimaDataMs ? Math.max(0, Math.floor((Date.now() - antigo.ultimaDataMs) / 86400000)) : 0;
+    var txtDias = diasPassados === 0 ? "hoje mais cedo" : ("há " + diasPassados + " dia(s)");
+    var msgs = new Array();
+    var isReduflacao = false;
+
+    if (!isNaN(precoUnit) && precoUnit > 0) {
+      var diffPreco = precoUnit - antigo.ultimoPreco;
+      var pct = ((diffPreco / antigo.ultimoPreco) * 100).toFixed(1);
+      if (diffPreco > 0.009) {
+        msgs.push("📈 Preço SUBIU +" + pct + "% (" + txtDias + " era R$ " + antigo.ultimoPreco.toFixed(2).replace(".", ",") + " → hoje R$ " + precoUnit.toFixed(2).replace(".", ",") + ").");
+      } else if (diffPreco < -0.009) {
+        msgs.push("📉 Preço CAIU " + pct + "% (" + txtDias + " era R$ " + antigo.ultimoPreco.toFixed(2).replace(".", ",") + " → hoje R$ " + precoUnit.toFixed(2).replace(".", ",") + ").");
+      } else {
+        msgs.push("⚖️ Mesmo preço pago " + txtDias + " (R$ " + antigo.ultimoPreco.toFixed(2).replace(".", ",") + ").");
+      }
+    }
+
+    var baseAnt = converterParaBaseComparavel(antigo.tipoMed, antigo.valMed);
+    var baseNova = converterParaBaseComparavel(tipoMed, valMed);
+    if (baseAnt && baseNova && baseAnt.un === baseNova.un && baseNova.val < baseAnt.val - 0.0001) {
+      isReduflacao = true;
+      var perda = (baseAnt.val - baseNova.val);
+      var perdaTxt = (baseAnt.un === "kg" && perda < 1) ? ((perda * 1000).toFixed(0) + "g") : (perda.toFixed(3).replace(".", ",") + " " + baseAnt.un);
+      msgs.push("🚨 REDUFLAÇÃO DETECTADA! Antes a embalagem vinha com " + baseAnt.bruto + " e agora reduziu para " + baseNova.bruto + " (-" + perdaTxt + " a menos!).");
+    }
+
+    if (msgs.length === 0) return null;
+    return { texto: msgs.join(" "), isReduflacao: isReduflacao };
+  }
+
+  function salvarNoCatalogoOffline(codbar, codloja, nome, marca, tipoMed, valMed, precoUnit) {
+    if (!nome) return;
+    var reg = {
+      nome: nome,
+      marca: marca || "",
+      tipoMed: tipoMed || "un",
+      valMed: valMed || "",
+      ultimoPreco: (!isNaN(precoUnit) && precoUnit > 0) ? precoUnit : 0,
+      ultimaDataMs: Date.now(),
+      ultimaLoja: lojaAtualCompra || ""
+    };
+    if (codbar) catalogoCodigos[codbar] = reg;
+    if (codloja && lojaAtualCompra) catalogoCodigos[lojaAtualCompra + "::" + codloja] = reg;
+    catalogoCodigos["nome::" + normalizarChaveProduto(nome)] = reg;
+    localStorage.setItem("prlc_catalogo_ean", JSON.stringify(catalogoCodigos));
+  }
   function atualizarDatalistProdutos() {
     var dl = document.getElementById("sugestoes-produtos");
     if (!dl) return;
@@ -533,6 +634,11 @@
     }
   }
 
+  function irParaSacolasEPagamento() {
+    document.getElementById("corpo-sacolas").style.display = "block";
+    abrirGavetaERolar("corpo-pagamento");
+  }
+
   function obterDataHoraCompleta() {
     var agora = new Date();
     var dias = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
@@ -544,6 +650,18 @@
       dataInicioCompra = obterDataHoraCompleta();
       localStorage.setItem("prlc_data_compra", dataInicioCompra);
     }
+  }
+
+  function limparEstadoConferenciaSac() {
+    var painelCupom = document.getElementById("painel-cupom");
+    if (painelCupom) painelCupom.style.display = "none";
+    var listaCupom = document.getElementById("lista-itens-cupom");
+    if (listaCupom) listaCupom.innerHTML = "";
+    var resSac = document.getElementById("resultado-sac");
+    if (resSac) resSac.innerHTML = "";
+    modoDivergenciaAtivo = false;
+    var btnDiv = document.getElementById("btn-modo-div");
+    if (btnDiv) btnDiv.style.background = "#0284c7";
   }
 
   function iniciarNovaCompra() {
@@ -570,6 +688,7 @@
     carrinho = new Array();
     pagamentosCaixa = new Array();
     fotosLetreiroDia = new Array();
+    alertasReduflacaoCompra = new Array();
     chaveNfceAtual = "";
     sacolasConfig.forEach(function(s) { s.qtd = 0; });
     dataInicioCompra = obterDataHoraCompleta();
@@ -578,13 +697,13 @@
     localStorage.removeItem("prlc_chave_nfce");
     var inpNfce = document.getElementById("chave-nfce-compra");
     if (inpNfce) inpNfce.value = "";
+    limparEstadoConferenciaSac();
     renderizarFotosLetreiro();
     salvarSacolas();
     salvarPagamentosCaixa();
     salvarERenderizarCarrinho();
     alert("✅ Nova compra iniciada em: " + lojaAtualCompra + "!");
   }
-
 
   function adicionarItemPlanejado() {
     var nome = document.getElementById("plan-nome").value.trim();
@@ -634,17 +753,22 @@
   }
 
   function marcarPlanejadoAutomatico(nomeProduto) {
-    var alvo = nomeProduto.toLowerCase();
-    var achou = false;
-    listaPlanejada.forEach(function(p) {
-      if (!p.feito && (alvo.indexOf(p.nome.toLowerCase()) !== -1 || p.nome.toLowerCase().indexOf(alvo) !== -1)) {
-        p.feito = true;
-        achou = true;
-      }
+    var alvo = normalizarChaveProduto(nomeProduto);
+    if (!alvo) return;
+    var palavrasAlvo = alvo.split(/\s+/);
+    var pendente = listaPlanejada.find(function(p) {
+      if (p.feito) return false;
+      var planNorm = normalizarChaveProduto(p.nome);
+      if (!planNorm) return false;
+      if (planNorm === alvo) return true;
+      var palavrasPlan = planNorm.split(/\s+/);
+      return palavrasPlan.every(function(w) { return w.length >= 3 && palavrasAlvo.indexOf(w) !== -1; });
     });
-    if (achou) salvarERenderizarPlanejamento();
+    if (pendente) {
+      pendente.feito = true;
+      salvarERenderizarPlanejamento();
+    }
   }
-
   function abrirMapsMercados() {
     var q = lojaAtualCompra ? ("supermercado " + lojaAtualCompra) : "supermercados perto de mim";
     window.open("https://google.com" + "/maps/search/?api=1&query=" + encodeURIComponent(q), "_blank");
@@ -753,12 +877,14 @@
       listaEl.innerHTML = "<small>Nenhuma forma de pagamento adicionada ainda.</small>";
     } else {
       listaEl.innerHTML = orcamentoFontes.map(function(f) {
+        var btnAddSaldo = ' <button type="button" style="background:#15803d;width:auto;padding:3px 7px;font-size:11px;border-radius:6px;" onclick="completarDiferencaFonte(' + f.oid + ', ' + Math.max(0, falta).toFixed(2) + ')" title="Somar mais saldo nesta carteira">+ R$</button>';
         var btnDif = "";
         if (falta > 0.009 && podeCompletar.indexOf(f.tipo) !== -1) {
           var faltaFmt = falta.toFixed(2).replace(".", ",");
           btnDif = ' <button type="button" style="background:#0284c7;width:auto;padding:4px 8px;font-size:10px;border-radius:6px;line-height:1.15;" onclick="completarDiferencaFonte(' + f.oid + ', ' + falta.toFixed(2) + ')">+ Adicionar<br/>DIFERENÇA: R$ ' + faltaFmt + '</button>';
         }
         return '<span class="chip-saldo"><b>' + f.tipo + '</b> (' + f.nome + '): R$ ' + f.valor.toFixed(2).replace(".", ",") +
+          btnAddSaldo +
           ' <button type="button" style="background:#dc2626;width:auto;padding:2px 6px;font-size:11px;border-radius:50%;" onclick="removerFonteOrcamento(' + f.oid + ')">✕</button>' + btnDif + '</span>';
       }).join("");
     }
@@ -769,7 +895,8 @@
   function completarDiferencaFonte(oid, valorSugerido) {
     var fonte = orcamentoFontes.find(function(f) { return f.oid === oid; });
     if (!fonte) return;
-    var entrada = prompt("Quanto entrou em " + fonte.tipo + " (" + fonte.nome + ")?", valorSugerido.toFixed(2).replace(".", ","));
+    var sugTxt = (valorSugerido && valorSugerido > 0) ? valorSugerido.toFixed(2).replace(".", ",") : "";
+    var entrada = prompt("Quanto deseja SOMAR ao saldo de " + fonte.tipo + " (" + fonte.nome + ")?", sugTxt);
     if (entrada === null) return;
     var extra = parseFloat(entrada.replace(",", "."));
     if (isNaN(extra) || extra <= 0) { alert("Valor inválido."); return; }
@@ -792,6 +919,7 @@
       var faltaFmt = Math.abs(diferenca).toFixed(2).replace(".", ",");
       box.className = "alerta-saldo saldo-estouro";
       box.innerText = "⚠️ Olha, o valor das compras passou do orçamento em R$ " + faltaFmt + "! Tire itens ou peça um Pix para completar.";
+
       var divPix = document.createElement("div");
       divPix.style.marginTop = "8px";
       var btnPix = document.createElement("button");
@@ -874,6 +1002,7 @@
       if (qtdEl.value === "1") qtdEl.value = "";
       qtdEl.placeholder = "Peso kg (ex: 0,500)";
     }
+    verificarRadarRapido();
   }
 
   function validarRapido() {
@@ -885,10 +1014,28 @@
     }
   }
 
+  function verificarRadarRapido() {
+    var box = document.getElementById("radar-rap");
+    if (!box) return;
+    var nome = document.getElementById("rap-nome").value.trim();
+    var preco = parseFloat(document.getElementById("rap-preco").value);
+    var tipo = document.getElementById("rap-tipo").value;
+    var qtd = (tipo === "direto") ? 1 : (parseFloat(document.getElementById("rap-qtd").value) || 1);
+    var radar = analisarRadarProduto("", "", nome, preco, tipo === "kg" ? "kg" : "un", tipo === "kg" ? qtd : 1);
+    if (radar) {
+      box.style.display = "block";
+      box.className = radar.isReduflacao ? "radar-box" : "radar-box radar-ok";
+      box.innerText = radar.texto;
+    } else {
+      box.style.display = "none";
+    }
+  }
+
   function limparRapido() {
     document.getElementById("rap-nome").value = "";
     document.getElementById("rap-preco").value = "";
     document.getElementById("rap-qtd").value = "";
+    document.getElementById("radar-rap").style.display = "none";
     ajustarRapido();
   }
 
@@ -904,7 +1051,11 @@
       return;
     }
 
+    var radar = analisarRadarProduto("", "", nome, preco, tipo === "kg" ? "kg" : "un", tipo === "kg" ? qtd : 1);
+    if (radar) alertasReduflacaoCompra.push(nome + ": " + radar.texto);
+
     aprenderProdutoNome(nome);
+    salvarNoCatalogoOffline("", "", nome, "", tipo === "kg" ? "kg" : "un", tipo === "kg" ? qtd : 1, preco);
     registrarDataCompraSeVazia();
 
     var corItem = "azul";
@@ -965,6 +1116,7 @@
     document.getElementById("det-qtd").value = 1;
     delete fotosPlacasTemp["det"];
     document.getElementById("statusFoto-det").innerText = "";
+    document.getElementById("radar-det").style.display = "none";
     atualizarDetalhado();
   }
 
@@ -1000,13 +1152,19 @@
     var valMed = parseFloat(document.getElementById("det-val-medida").value);
     var textoBase = "Total: R$ " + totalPago.toFixed(2).replace(".", ",");
 
-    if (!isHor && tipoMed !== "un" && !isNaN(valMed) && valMed > 0) {
-      var fator = (tipoMed === "g" || tipoMed === "ml") ? (valMed / 1000) : valMed;
-      var unEquiv = (tipoMed === "g" || tipoMed === "kg") ? "kg" : "L";
-      var totalMedida = fator * qtd;
-      var custoEquiv = totalPago / totalMedida;
-      textoBase = "Peso/Vol total: " + totalMedida.toFixed(3).replace(".", ",") + " " + unEquiv +
-        " | Equivalente a R$ " + custoEquiv.toFixed(2).replace(".", ",") + "/" + unEquiv;
+    if (!isHor && !isNaN(valMed) && valMed > 0) {
+      if (tipoMed === "un") {
+        var totalUnInternas = valMed * qtd;
+        var custoPorUnInterna = totalPago / totalUnInternas;
+        textoBase = "Total interno: " + totalUnInternas + " un | Equivalente a R$ " + custoPorUnInterna.toFixed(2).replace(".", ",") + "/un";
+      } else {
+        var fator = (tipoMed === "g" || tipoMed === "ml") ? (valMed / 1000) : valMed;
+        var unEquiv = (tipoMed === "g" || tipoMed === "kg") ? "kg" : "L";
+        var totalMedida = fator * qtd;
+        var custoEquiv = totalPago / totalMedida;
+        textoBase = "Peso/Vol total: " + totalMedida.toFixed(3).replace(".", ",") + " " + unEquiv +
+          " | Equivalente a R$ " + custoEquiv.toFixed(2).replace(".", ",") + "/" + unEquiv;
+      }
     }
 
     var regraTexto = "";
@@ -1018,15 +1176,18 @@
       regraTexto = "Mói / Pacote Fixo: R$ " + preco.toFixed(2).replace(".", ",") + "/un";
     }
 
+    var precoUnitEfetivo = totalPago / qtd;
+    var radar = analisarRadarProduto(codbar, codloja, nome, precoUnitEfetivo, isHor ? "kg" : tipoMed, isHor ? qtd : valMed);
     var codigoFinal = [codbar, codloja ? ("Loja:" + codloja) : ""].filter(Boolean).join(" | ");
+
     return {
       produto: marca ? (nome + " (" + marca + ")") : nome,
       nomePuro: nome, marca: marca, codbar: codbar, codloja: codloja,
-      tipoMed: tipoMed, valMed: valMed,
+      tipoMed: tipoMed, valMed: valMed, precoUnitEfetivo: precoUnitEfetivo,
       codigo: codigoFinal, qtd: qtd, isHor: isHor, isMoi: isMoi,
       totalPago: totalPago, precoNormal: preco, metaPromo: meta, precoPromo: promoPreco,
       promoAplicada: promoAtiva, regraTexto: regraTexto, textoBase: textoBase,
-      fotoPlaca: fotosPlacasTemp["det"] || ""
+      radar: radar, fotoPlaca: fotosPlacasTemp["det"] || ""
     };
   }
 
@@ -1034,6 +1195,16 @@
     var d = calcularDadosDetalhado();
     document.getElementById("tot-det").innerText = d ? ("R$ " + d.totalPago.toFixed(2).replace(".", ",")) : "R$ 0,00";
     document.getElementById("resumo-det").innerText = d ? (d.textoBase + (d.promoAplicada ? " (✅ Desconto aplicado!)" : "")) : "Custo base: —";
+    var boxRadar = document.getElementById("radar-det");
+    if (boxRadar) {
+      if (d && d.radar) {
+        boxRadar.style.display = "block";
+        boxRadar.className = d.radar.isReduflacao ? "radar-box" : "radar-box radar-ok";
+        boxRadar.innerText = d.radar.texto;
+      } else {
+        boxRadar.style.display = "none";
+      }
+    }
   }
 
   function adicionarDetalhadoCarrinho() {
@@ -1041,8 +1212,10 @@
     var d = calcularDadosDetalhado();
     if (!d) { alert("Preencha o Nome, Preço e Quantidade/Peso."); return; }
 
+    if (d.radar) alertasReduflacaoCompra.push(d.produto + ": " + d.radar.texto);
+
     aprenderProdutoNome(d.nomePuro);
-    salvarNoCatalogoOffline(d.codbar, d.codloja, d.nomePuro, d.marca, d.tipoMed, d.valMed);
+    salvarNoCatalogoOffline(d.codbar, d.codloja, d.nomePuro, d.marca, d.tipoMed, d.valMed, d.precoUnitEfetivo);
     registrarDataCompraSeVazia();
 
     var descQtd = d.isMoi ? (d.qtd + " mói/pacote") : (d.isHor ? (d.qtd + " kg") : (d.qtd + " un"));
@@ -1069,6 +1242,30 @@
     marcarPlanejadoAutomatico(d.nomePuro);
     limparDetalhado();
     salvarERenderizarCarrinho();
+  }
+
+  function aplicarPresetComparador() {
+    var preset = document.getElementById("preset-comparador").value;
+    var cards = Array.from(document.querySelectorAll("#lista-itens .card"));
+    var mapaPresets = {
+      ovos: { nome: "Ovos Bandeja", tipo: "un", qtd: 1, pesos: [20, 30, 12, 15, 6] },
+      sabao: { nome: "Sabão em Pó", tipo: "un", qtd: 1, pesos: [0.8, 1.6, 0.4, 2.4, 3] },
+      bebidas: { nome: "Bebida / Lata / Pack", tipo: "un", qtd: 1, pesos: [0.35, 0.473, 2, 1.75, 1] },
+      papel: { nome: "Papel Higiênico (m total)", tipo: "un", qtd: 1, pesos: [360, 480, 640, 720, 960] }
+    };
+    var cfg = mapaPresets[preset];
+    if (!cfg) return;
+    cards.forEach(function(card, idx) {
+      var id = card.id.split("-").at(1);
+      var nomeEl = document.getElementById("nome-" + id);
+      if (nomeEl && !nomeEl.value) nomeEl.value = cfg.nome;
+      document.getElementById("tipo-" + id).value = cfg.tipo;
+      document.getElementById("qtd-" + id).value = cfg.qtd;
+      ajustarPlaceholder(id);
+      var pesoEl = document.getElementById("pesoUn-" + id);
+      if (pesoEl) pesoEl.value = cfg.pesos[idx] || cfg.pesos[0];
+      atualizarCard(id);
+    });
   }
   function definirModoComparacao(modo) {
     modoComparacao = modo;
@@ -1103,7 +1300,7 @@
       '<input type="file" id="fotoPlaca-' + id + '" accept="image/*" capture="environment" style="display:none" onchange="capturarFotoPlaca(event, ' + id + ')" />' +
       '<span id="statusFoto-' + id + '" style="font-size:12px;color:#0f766e;font-weight:700;display:block;margin-bottom:6px;"></span>' +
       '<div class="grid">' +
-        '<input id="nome-' + id + '" type="text" list="sugestoes-produtos" placeholder="Produto (ex: Arroz, Leite)" value="' + (dados.nome || "") + '" oninput="atualizarCard(' + id + ')" />' +
+        '<input id="nome-' + id + '" type="text" list="sugestoes-produtos" placeholder="Produto (ex: Ovos, Sabão, Arroz)" value="' + (dados.nome || "") + '" oninput="atualizarCard(' + id + ')" />' +
         '<input id="marca-' + id + '" type="text" placeholder="Marca (opcional)" oninput="atualizarCard(' + id + ')" />' +
         '<input id="codigo-' + id + '" type="text" placeholder="Código de barras (opcional)" />' +
         '<input id="codloja-' + id + '" type="text" placeholder="Código interno loja (opcional)" />' +
@@ -1113,14 +1310,14 @@
           '<option value="total">Preço é do pacote/peça inteira</option>' +
         '</select>' +
         '<select id="tipo-' + id + '" onchange="ajustarPlaceholder(' + id + ');atualizarCard(' + id + ')">' +
-          '<option value="un"' + (dados.tipo === "un" ? " selected" : "") + '>Unidade / Peça (qtd)</option>' +
+          '<option value="un"' + (dados.tipo === "un" ? " selected" : "") + '>Unidade / Bandeja / Pack (qtd)</option>' +
           '<option value="kg"' + (dados.tipo === "kg" ? " selected" : "") + '>Peso em Quilos (kg)</option>' +
           '<option value="g"' + (dados.tipo === "g" ? " selected" : "") + '>Peso em Gramas (g)</option>' +
           '<option value="l"' + (dados.tipo === "l" ? " selected" : "") + '>Volume em Litros (L)</option>' +
           '<option value="ml"' + (dados.tipo === "ml" ? " selected" : "") + '>Volume em Mililitros (ml)</option>' +
         '</select>' +
-        '<input id="qtd-' + id + '" type="number" step="1" min="1" placeholder="Qtd inteira (ex: 1, 3, 10)" value="' + (dados.qtd || "") + '" oninput="validarQtd(' + id + ');atualizarCard(' + id + ')" />' +
-        '<input class="full" id="pesoUn-' + id + '" type="number" step="0.001" placeholder="Peso de 1 única peça/un em kg (opcional - ex: 0,400)" oninput="atualizarCard(' + id + ')" />' +
+        '<input id="qtd-' + id + '" type="number" step="1" min="1" placeholder="Qtd pacotes/bandejas (ex: 1)" value="' + (dados.qtd || "") + '" oninput="validarQtd(' + id + ');atualizarCard(' + id + ')" />' +
+        '<input class="full" id="pesoUn-' + id + '" type="number" step="0.001" placeholder="Conteúdo de 1 pacote/bandeja (ex: 20 ovos, 0.800 kg ou 0.350 L)" oninput="atualizarCard(' + id + ')" />' +
       '</div>' +
       '<div class="promo-box">' +
         '<span style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">🏷️ Regra de Desconto Atacado (Opcional)</span>' +
@@ -1208,7 +1405,7 @@
     var pesoUn = document.getElementById("pesoUn-" + id);
     if (tipo === "un") {
       qtdInput.step = "1";
-      qtdInput.placeholder = "Qtd inteira (ex: 1, 3, 10)";
+      qtdInput.placeholder = "Qtd pacotes/bandejas (ex: 1)";
       validarQtd(id);
       pesoUn.style.display = "block";
     } else {
@@ -1267,17 +1464,21 @@
       totalPago = qtd * preco;
     }
 
+    var presetAtivo = document.getElementById("preset-comparador") ? document.getElementById("preset-comparador").value : "geral";
     var qtdBase = qtd;
     var unidadeBase = "un";
     if (tipo === "g") { qtdBase = qtd / 1000; unidadeBase = "kg"; }
     else if (tipo === "kg") { qtdBase = qtd; unidadeBase = "kg"; }
     else if (tipo === "ml") { qtdBase = qtd / 1000; unidadeBase = "L"; }
     else if (tipo === "l") { qtdBase = qtd; unidadeBase = "L"; }
-    else if (tipo === "un" && !isNaN(pesoUn) && pesoUn > 0) { qtdBase = qtd * pesoUn; unidadeBase = "kg"; }
+    else if (tipo === "un" && !isNaN(pesoUn) && pesoUn > 0) {
+      qtdBase = qtd * pesoUn;
+      unidadeBase = (presetAtivo === "ovos") ? "ovo" : ((presetAtivo === "papel") ? "m" : ((presetAtivo === "bebidas") ? "L" : ((presetAtivo === "sabao") ? "kg" : "un/kg")));
+    }
 
     return {
       id: id, mercado: mercado, produto: produto, prodBase: prodBase, nomeCompleto: nomeCompleto,
-      codbar: codbar, codloja: codloja, codigo: codigo, qtd: qtd, tipo: tipo, totalPago: totalPago,
+      codbar: codbar, codloja: codloja, codigo: codigo, qtd: qtd, tipo: tipo, pesoUn: pesoUn || 0, totalPago: totalPago,
       precoNormal: preco, metaPromo: (tipo === "un" ? metaUn : metaKg) || 0,
       precoPromo: (tipo === "un" ? promoUn : promoKg) || 0,
       qtdBase: qtdBase, unidadeBase: unidadeBase, custoUnitario: totalPago / qtdBase,
@@ -1304,7 +1505,7 @@
     }
 
     aprenderProdutoNome(d.prodBase);
-    salvarNoCatalogoOffline(d.codbar, d.codloja, d.prodBase, "", d.tipo, d.qtd);
+    salvarNoCatalogoOffline(d.codbar, d.codloja, d.prodBase, "", d.tipo, d.pesoUn || d.qtd, d.precoNormal);
     registrarDataCompraSeVazia();
     var isPeso = (d.tipo === "kg" || d.tipo === "g");
 
@@ -1334,6 +1535,38 @@
     if (st) st.innerText = "";
     salvarERenderizarCarrinho();
   }
+
+  function alternarModoDivergencia() {
+    modoDivergenciaAtivo = !modoDivergenciaAtivo;
+    var btn = document.getElementById("btn-modo-div");
+    if (btn) btn.style.background = modoDivergenciaAtivo ? "#dc2626" : "#0284c7";
+    salvarERenderizarCarrinho();
+  }
+
+  function alternarCheckDivergencia(uid, marcado) {
+    var item = carrinho.find(function(i) { return i.uid === uid; });
+    if (!item) return;
+    item.emDivergencia = marcado;
+    if (!marcado) item.precoTelaDiv = "";
+    salvarERenderizarCarrinho();
+  }
+  function atualizarPrecoTelaDivergencia(uid, val) {
+    var item = carrinho.find(function(i) { return i.uid === uid; });
+    if (!item) return;
+    item.precoTelaDiv = val;
+    var spanDif = document.getElementById("dif-inline-" + uid);
+    var vTela = parseFloat(val);
+    if (spanDif) {
+      if (!isNaN(vTela) && vTela >= 0) {
+        var dif = vTela - item.total;
+        spanDif.innerHTML = "DIFERENÇA: <b>R$ " + dif.toFixed(2).replace(".", ",") + "</b>";
+      } else {
+        spanDif.innerHTML = "DIFERENÇA: —";
+      }
+    }
+    try { localStorage.setItem("prlc_carrinho", JSON.stringify(carrinho)); } catch (e) {}
+  }
+
   function alterarSacola(idSac, delta) {
     var s = sacolasConfig.find(function(x) { return x.id === idSac; });
     if (!s) return;
@@ -1433,14 +1666,15 @@
     if (!confirm("Apagar toda a lista de compras?")) return;
     carrinho = new Array();
     pagamentosCaixa = new Array();
+    alertasReduflacaoCompra = new Array();
     sacolasConfig.forEach(function(s) { s.qtd = 0; });
     dataInicioCompra = "";
     localStorage.removeItem("prlc_data_compra");
+    limparEstadoConferenciaSac();
     salvarSacolas();
     salvarPagamentosCaixa();
     salvarERenderizarCarrinho();
   }
-
   function salvarERenderizarCarrinho() {
     try { localStorage.setItem("prlc_carrinho", JSON.stringify(carrinho)); }
     catch (e) { alert("Memória cheia de fotos! Limpe itens antigos para salvar novas fotos."); }
@@ -1485,6 +1719,23 @@
         ? ' <span style="background:#fef08a;color:#854d0e;border:1px solid #facc15;padding:2px 6px;border-radius:10px;font-size:11px;font-weight:700;">⚠️ Mín. ' + item.metaPromo + ' un p/ promo</span>'
         : '';
 
+      var chkDivHtml = modoDivergenciaAtivo
+        ? '<input type="checkbox" style="width:20px;height:20px;accent-color:#0284c7;cursor:pointer;" ' + (item.emDivergencia ? 'checked' : '') + ' onchange="alternarCheckDivergencia(' + item.uid + ', this.checked)" title="Marcar divergência no caixa" />'
+        : '';
+
+      var painelDivInline = "";
+      if (modoDivergenciaAtivo && item.emDivergencia) {
+        var vTelaNum = parseFloat(item.precoTelaDiv);
+        var txtDifInline = (!isNaN(vTelaNum) && vTelaNum >= 0)
+          ? ("DIFERENÇA: <b>R$ " + (vTelaNum - item.total).toFixed(2).replace(".", ",") + "</b>")
+          : "DIFERENÇA: —";
+        painelDivInline = '<div class="div-inline-box">' +
+          '<span style="font-size:11px;font-weight:800;color:#0284c7;">PREÇO NA TELA:</span>' +
+          '<input type="number" step="0.01" value="' + (item.precoTelaDiv || "") + '" placeholder="Ex: 6,00" style="width:85px;padding:4px 6px;font-size:13px;font-weight:700;" oninput="atualizarPrecoTelaDivergencia(' + item.uid + ', this.value)" />' +
+          '<span id="dif-inline-' + item.uid + '" style="font-size:12px;color:#dc2626;font-weight:800;">' + txtDifInline + '</span>' +
+        '</div>';
+      }
+
       return '<div class="item-lista ' + (item.pausado ? 'pausado' : '') + '" style="background:' + bg + ';border:1px solid ' + bd + ';border-radius:8px;margin-bottom:6px;">' +
         '<div class="item-info">' +
           '<strong>#' + (index + 1) + ' - ' + item.produto + '</strong>' +
@@ -1495,10 +1746,12 @@
           (item.fotoPlaca ? '<br/><img src="' + item.fotoPlaca + '" style="max-width:120px;border-radius:6px;margin-top:5px;border:1px solid #94a3b8;" />' : '') +
         '</div>' +
         '<div class="item-btns">' +
+          chkDivHtml +
           btnsQtd +
           '<button type="button" class="btn-pause" onclick="alternarPausaItem(' + item.uid + ')">' + (item.pausado ? '▶️ Reativar' : '⏸️ Tirar Temp.') + '</button>' +
           '<button type="button" class="del" onclick="removerItemCarrinho(' + item.uid + ')">🗑️</button>' +
         '</div>' +
+        painelDivInline +
       '</div>';
     }).join("");
   }
@@ -1599,6 +1852,34 @@
     localStorage.setItem("prlc_chave_nfce", chaveNfceAtual);
   }
 
+  function abrirNotaSefaz() {
+    if (!chaveNfceAtual) { alert("Leia primeiro o QR Code do cupom fiscal ou cole o link/chave."); return; }
+    if (chaveNfceAtual.startsWith("http")) {
+      window.open(chaveNfceAtual, "_blank");
+      return;
+    }
+    var limpo = chaveNfceAtual.replace(/\D/g, "");
+    var uf = limpo.substring(0, 2);
+    var portaisUf = {
+      "26": "http://nfce." + "sefaz.pe.gov.br/nfce/consulta?p=",
+      "35": "https://www.nfce." + "fazenda.sp.gov.br/NFCeConsultaPublica/Paginas/ConsultaQRCode.aspx?p=",
+      "33": "http://www4.fazenda." + "rj.gov.br/consultaNFCe/QRCode?p=",
+      "29": "http://nfe.sefaz." + "ba.gov.br/servicos/nfce/modulos/geral/NFCEC_consulta_chave_acesso.aspx?p=",
+      "23": "http://nfce.sefaz." + "ce.gov.br/pages/ShowNFCe.html?p=",
+      "25": "http://www.receita." + "pb.gov.br/nfce?p=",
+      "24": "http://nfce.set." + "rn.gov.br/consultarNFCe.aspx?p=",
+      "27": "http://nfce.sefaz." + "al.gov.br/QRCode/consultarNFCe.jsp?p=",
+      "28": "http://www.nfce." + "se.gov.br/portal/consultarNFCe.jsp?p=",
+      "41": "http://www.fazenda." + "pr.gov.br/nfce/qrcode?p=",
+      "43": "https://www.sefaz." + "rs.gov.br/NFCE/NFCE-COM.aspx?p="
+    };
+    if (portaisUf[uf]) {
+      window.open(portaisUf[uf] + encodeURIComponent(limpo), "_blank");
+    } else {
+      window.open("https://www.nfe." + "fazenda.gov.br/portal/consultaRecaptcha.aspx?tipoConsulta=resumo&nfe=" + encodeURIComponent(limpo), "_blank");
+    }
+  }
+
   function anexarFotoLetreiroDia(event) {
     var file = event.target.files.item(0);
     if (!file) return;
@@ -1634,6 +1915,7 @@
       '</div>';
     }).join("");
   }
+
   function finalizarESalvarHistorico() {
     var ativos = carrinho.filter(function(i) { return !i.pausado; });
     if (ativos.length === 0) { alert("Adicione itens ao carrinho antes de finalizar a compra."); return; }
@@ -1661,6 +1943,7 @@
       totalSacolas: calcularTotalSacolas(),
       totalGeral: totalCompra,
       chaveNfce: chaveNfceAtual,
+      alertasReduflacao: alertasReduflacaoCompra.slice(),
       fotosLetreiro: incluirFotos ? fotosLetreiroDia.slice() : new Array(),
       itens: ativos.map(function(it) {
         var copia = Object.assign({}, it);
@@ -1683,7 +1966,26 @@
       msgParabens += "🎉 Parabéns! " + concluidos + " item(ns) da sua lista planejada foram concluídos.";
       if (faltam > 0) msgParabens += "\n📌 Ainda faltam " + faltam + " item(ns) na sua lista.";
     }
-    alert(msgParabens);
+    msgParabens += "\n\nDeseja ZERAR o carrinho agora para iniciar uma próxima compra limpa?";
+    limparEstadoConferenciaSac();
+    if (confirm(msgParabens)) {
+      carrinho = new Array();
+      pagamentosCaixa = new Array();
+      fotosLetreiroDia = new Array();
+      alertasReduflacaoCompra = new Array();
+      chaveNfceAtual = "";
+      sacolasConfig.forEach(function(s) { s.qtd = 0; });
+      dataInicioCompra = "";
+      localStorage.removeItem("prlc_data_compra");
+      localStorage.setItem("prlc_fotos_letreiro", "[]");
+      localStorage.removeItem("prlc_chave_nfce");
+      var inpNfce = document.getElementById("chave-nfce-compra");
+      if (inpNfce) inpNfce.value = "";
+      renderizarFotosLetreiro();
+      salvarSacolas();
+      salvarPagamentosCaixa();
+      salvarERenderizarCarrinho();
+    }
   }
 
   function renderizarHistoricoCompras() {
@@ -1695,10 +1997,11 @@
     }
     box.innerHTML = historicoCompras.slice(0, 8).map(function(h) {
       var tagNfce = h.chaveNfce ? ' | 🧾 NFC-e vinculada' : '';
+      var tagRed = (h.alertasReduflacao && h.alertasReduflacao.length > 0) ? (' | 🚨 ' + h.alertasReduflacao.length + ' alerta(s) preço/reduflação') : '';
       return '<div style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:6px;background:#f8fafc;">' +
         '<b>📅 ' + h.data + '</b><br/>' +
         '🏪 <b>' + h.mercado + '</b> | 💰 Pago: <b>R$ ' + h.totalGeral.toFixed(2).replace(".", ",") + '</b><br/>' +
-        '<small style="margin:2px 0;">Arquivo/Cód: <b>' + h.codigoPdf + '.pdf</b> (' + h.itens.length + ' itens' + tagNfce + ')</small>' +
+        '<small style="margin:2px 0;">Arquivo/Cód: <b>' + h.codigoPdf + '.pdf</b> (' + h.itens.length + ' itens' + tagNfce + tagRed + ')</small>' +
         '<button type="button" class="sec" style="width:auto;padding:4px 9px;font-size:11px;margin-top:4px;" onclick="reabrirPdfHistorico(' + h.hid + ')">📄 Reabrir / Imprimir PDF</button>' +
       '</div>';
     }).join("");
@@ -1714,6 +2017,9 @@
     }).join("<br/>");
     var pags = h.pagamentos.map(function(p) { return p.descricao + ": R$ " + p.valor.toFixed(2).replace(".", ","); }).join(" | ");
     var nfceHtml = h.chaveNfce ? ('<br/><small>🧾 Cupom Fiscal / NFC-e: ' + h.chaveNfce + '</small>') : '';
+    var redHtml = (h.alertasReduflacao && h.alertasReduflacao.length > 0)
+      ? ('<hr/><b>🚨 Log de Variação de Preço & Reduflação Detectada:</b><br/><small style="color:#991b1b;">• ' + h.alertasReduflacao.join('<br/>• ') + '</small>')
+      : '';
     var fotosHtml = (h.fotosLetreiro && h.fotosLetreiro.length > 0)
       ? ('<hr/><b>📸 Provas / Letreiros do Dia:</b><br/>' + h.fotosLetreiro.map(function(f) { return '<img src="' + f.src + '" style="max-width:140px;margin:4px;border-radius:6px;" />'; }).join(""))
       : '';
@@ -1727,7 +2033,7 @@
       linhas + "<hr/>" +
       "<b>Sacolas/Ecobags:</b> R$ " + h.totalSacolas.toFixed(2).replace(".", ",") + "<br/>" +
       "<b>Total Pago:</b> R$ " + h.totalGeral.toFixed(2).replace(".", ",") + "<br/>" +
-      "<small>Formas usadas: " + pags + "</small>" + fotosHtml + "<br/>" +
+      "<small>Formas usadas: " + pags + "</small>" + redHtml + fotosHtml + "<br/>" +
       "<small>Feito no app PRLC (Preço Real: Lista & Caixa)</small>";
 
     boxHist.appendChild(divImp);
@@ -1780,6 +2086,7 @@
     }).join("");
     painel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
   function gerarRelatorioEstorno() {
     var ativos = carrinho.filter(function(i) { return !i.pausado; });
     var divergencias = new Array();
@@ -2006,11 +2313,11 @@
       nomeInput.value = localItem.nome;
       var marcaInpLocal = document.getElementById(alvo === "det" ? "det-marca" : ("marca-" + alvo));
       if (marcaInpLocal && localItem.marca) marcaInpLocal.value = localItem.marca;
-      if (localItem.valMed && localItem.tipoMed && localItem.tipoMed !== "un") {
+      if (localItem.valMed && localItem.tipoMed) {
         if (alvo === "det") {
           document.getElementById("det-val-medida").value = localItem.valMed;
           document.getElementById("det-tipo-medida").value = localItem.tipoMed;
-        } else {
+        } else if (localItem.tipoMed !== "un") {
           document.getElementById("qtd-" + alvo).value = localItem.valMed;
           document.getElementById("tipo-" + alvo).value = localItem.tipoMed;
           ajustarPlaceholder(alvo);
@@ -2078,10 +2385,25 @@
     document.getElementById("card-" + melhor.id).classList.add("vencedor");
 
     var economiaPct = (((segundo.custoUnitario - melhor.custoUnitario) / segundo.custoUnitario) * 100).toFixed(1);
+    var dicaMultiplos = "";
+    if (melhor.qtdBase < segundo.qtdBase && melhor.qtdBase > 0) {
+      var multNecessario = Math.ceil(segundo.qtdBase / melhor.qtdBase);
+      if (multNecessario >= 2) {
+        var totalLeva = multNecessario * melhor.qtdBase;
+        var totalPagaMult = multNecessario * melhor.totalPago;
+        var sobraExtra = totalLeva - segundo.qtdBase;
+        dicaMultiplos = " 💡 Dica de Ouro: Pegando " + multNecessario + " pacotes/bandejas da opção vencedora (" +
+          totalLeva + " " + melhor.unidadeBase + " por R$ " + totalPagaMult.toFixed(2).replace(".", ",") + "), " +
+          (sobraExtra > 0 ? ("você leva " + sobraExtra + " " + melhor.unidadeBase + " A MAIS e ainda ") : "você ") +
+          "paga menos por unidade (R$ " + melhor.custoUnitario.toFixed(2).replace(".", ",") + " vs R$ " +
+          segundo.custoUnitario.toFixed(2).replace(".", ",") + ")!";
+      }
+    }
+
     var explicacao = "A melhor opção é " + melhor.nomeCompleto + ", custando R$ " + melhor.custoUnitario.toFixed(2) + " por " + melhor.unidadeBase +
       (melhor.promoAplicada ? " já com o desconto de atacado aplicado" : "") +
       ". Isso dá uma economia de " + economiaPct + "% em relação a " + segundo.nomeCompleto +
-      " (que sai a R$ " + segundo.custoUnitario.toFixed(2) + " por " + segundo.unidadeBase + ").";
+      " (que sai a R$ " + segundo.custoUnitario.toFixed(2) + " por " + segundo.unidadeBase + ")." + dicaMultiplos;
 
     var detalhesWpp = itens.map(function(it, i) {
       return (i === 0 ? "🏆 " : "• ") + "*" + it.nomeCompleto + "*: pagando R$ " + it.totalPago.toFixed(2).replace(".", ",") +
@@ -2159,4 +2481,3 @@
 </script>
 </body>
 </html>
-
