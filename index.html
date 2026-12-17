@@ -629,6 +629,13 @@
       }
     }
   }
+  function enviarFeedbackEmail() {
+    var msgUser = document.getElementById("txt-feedback-app").value.trim();
+    if (!msgUser) { alert("Escreva primeiro o bug ou sugestão antes de enviar."); return; }
+    var diag = "\n\n--- Diagnóstico Técnico (Sem dados pessoais) ---\nVersão: PRLC v2.2\nTela: " + window.innerWidth + "x" + window.innerHeight + "\nNavegador: " + navigator.userAgent;
+    var emailApp = "ricoappsdev" + "@gmail.com";
+    window.location.href = "mailto:" + emailApp + "?subject=" + encodeURIComponent("[PRLC v2.2] Bug ou Sugestão") + "&body=" + encodeURIComponent(msgUser + diag);
+  }
 
   function normalizarChaveProduto(txt) {
     return (txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, "").trim();
@@ -2100,6 +2107,8 @@
       renderizarFotosLetreiro();
       salvarSacolas();
       salvarPagamentosCaixa();
+   listaPlanejada = listaPlanejada.filter(function(p) { return !p.feito; });
+   salvarERenderizarPlanejamento();
       salvarERenderizarCarrinho();
     }
   }
