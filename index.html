@@ -315,7 +315,7 @@
     </div>
   </div>
 
-  <!-- Câmera Global -->
+    <!-- Câmera Global -->
   <div id="box-camera">
     <div id="reader"></div>
     <button type="button" class="del" style="width:100%;padding:10px;" onclick="fecharScanner()">❌ Cancelar / Fechar Câmera</button>
@@ -336,6 +336,39 @@
         <option value="bebidas">🥤 Bebidas / Latas / Latões / Packs (220ml a 3L + Pack)</option>
         <option value="papel">🧻 Papel Higiênico (Rolos 4 a 32 × 20m, 30m, 40m, 60m)</option>
       </select>
+    </div>
+
+    <div id="calc-papel-box" style="display:none;margin-bottom:8px;padding:8px;background:#fefce8;border:1px solid #fde047;border-radius:8px;">
+      <strong style="font-size:12px;color:#854d0e;">🧻 Calculadora de Papel Higiênico (Rolos × Metros × Folha):</strong>
+      <div class="grid" style="margin-top:5px;">
+        <select id="ph-rolos">
+          <option value="4">4 rolos</option>
+          <option value="8">8 rolos</option>
+          <option value="12" selected>12 rolos</option>
+          <option value="16">16 rolos</option>
+          <option value="18">18 rolos</option>
+          <option value="24">24 rolos</option>
+          <option value="32">32 rolos</option>
+        </select>
+        <select id="ph-metros">
+          <option value="20">20 metros / rolo</option>
+          <option value="30" selected>30 metros / rolo</option>
+          <option value="40">40 metros / rolo</option>
+          <option value="60">60 metros / rolo</option>
+          <option value="90">90 metros / rolo</option>
+          <option value="100">100 metros / rolo</option>
+        </select>
+        <select id="ph-folha">
+          <option value="1">Folha Simples (1x)</option>
+          <option value="2" selected>Folha Dupla (2x rendimento)</option>
+          <option value="3">Folha Tripla (3x rendimento)</option>
+        </select>
+        <select id="ph-destino">
+          <option value="1">Jogar na Opção #1</option>
+          <option value="2">Jogar na Opção #2</option>
+        </select>
+      </div>
+      <button type="button" style="background:#b45309;margin-top:6px;font-size:12px;" onclick="aplicarCalculoPapel()">✅ Aplicar Metragem na Opção</button>
     </div>
 
     <div style="margin-bottom:10px;padding:8px;background:#fff;border-radius:8px;border:1px solid #cbd5e1;">
@@ -1244,8 +1277,10 @@
     salvarERenderizarCarrinho();
   }
 
-  function aplicarPresetComparador() {
+   function aplicarPresetComparador() {
     var preset = document.getElementById("preset-comparador").value;
+    var boxPapel = document.getElementById("calc-papel-box");
+    if (boxPapel) boxPapel.style.display = (preset === "papel") ? "block" : "none";
     var cards = Array.from(document.querySelectorAll("#lista-itens .card"));
     var mapaPresets = {
       ovos: { nome: "Ovos Bandeja", tipo: "un", qtd: 1, pesos: [20, 30, 12, 15, 6] },
@@ -1266,6 +1301,24 @@
       if (pesoEl) pesoEl.value = cfg.pesos[idx] || cfg.pesos[0];
       atualizarCard(id);
     });
+  }
+
+  function aplicarCalculoPapel() {
+    var rolos = parseInt(document.getElementById("ph-rolos").value) || 12;
+    var metros = parseInt(document.getElementById("ph-metros").value) || 30;
+    var folha = parseInt(document.getElementById("ph-folha").value) || 1;
+    var destIdx = (parseInt(document.getElementById("ph-destino").value) || 1) - 1;
+    var cards = Array.from(document.querySelectorAll("#lista-itens .card"));
+    if (!cards[destIdx]) return;
+    var id = cards[destIdx].id.split("-").at(1);
+    var totalMetros = rolos * metros * folha;
+    var tipoFolhaTxt = folha === 1 ? "Simples" : (folha === 2 ? "Dupla" : "Tripla");
+    document.getElementById("nome-" + id).value = "Papel Hig. " + rolos + "x" + metros + "m (" + tipoFolhaTxt + ")";
+    document.getElementById("tipo-" + id).value = "un";
+    document.getElementById("qtd-" + id).value = 1;
+    ajustarPlaceholder(id);
+    document.getElementById("pesoUn-" + id).value = totalMetros;
+    atualizarCard(id);
   }
   function definirModoComparacao(modo) {
     modoComparacao = modo;
