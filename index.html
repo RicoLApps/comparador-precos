@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Preço Real: Lista & Caixa — PRLC</title>
+    <link rel="manifest" href="./manifest.json" />
   <script>
     ["https://unpkg.com" + "/html5-qrcode@2.3.8/html5-qrcode.min.js",
      "https://" + "cdn.jsdelivr.net" + "/npm/tesseract.js@5/dist/tesseract.min.js"
@@ -125,9 +126,71 @@
   <div id="box-sobre" class="drawer-box">
     <strong>💛 Feito de Consumidor para Consumidor</strong><br/>
     Este aplicativo não foi criado por uma grande empresa, mas por um consumidor real que pesquisava preços indo a vários supermercados — gastando passagem (muitas vezes indo a pé), energia de manhãs e tardes inteiras que poderiam ser desfrutadas do meu próprio descanso e hobbies, convivência familiar e pets — apenas para fazer as compras caberem no orçamento. Foi desenvolvido com carinho e atenção pensando em você.<br/><br/>
-    <strong>✅ O que ele faz:</strong> Planeja sua lista antes de sair, compara preços reais (na mesma loja, contra concorrentes, bandejas de ovos, sabão em pó, latas/packs e papel higiênico), detecta <b>reduflação</b> e variação de preço entre compras, calcula descontos de atacado, controla seu orçamento, soma sacolas/ecobags, registra o pagamento no caixa e audita divergências na hora ou no cupom fiscal (Art. 35 do CDC).<br/>
-    <strong>🚫 O que ele NÃO faz:</strong> Não vende produtos, não substitui a nota fiscal oficial e não envia seus dados para servidores externos.<br/>
+    <strong>✅ O que ele faz:</strong> Planeja sua lista antes de sair, compara preços reais (na mesma loja, contra concorrentes, bandejas de ovos, sabão em pó, latas/packs e papel higiênico), detecta <b>reduflação</b> e variação de preço entre compras, calcula descontos de atacado, controla seu orçamento, soma sacolas/ecobags, registra o pagamento no caixa e audita divergências na hora ou no cupom fiscal (Art. 35 do CDC).<br/><br/>
+    <strong>🚫 O que ele NÃO faz e Isenção Total de Responsabilidade:</strong><br/>
+    • Não vende produtos, <b>não realiza entregas</b>, não intermedia pagamentos, <b>não promove sorteios</b>, não concede crédito/empréstimos e não envia seus dados para servidores externos.<br/>
+    • <b>Não oferece descontos próprios nem cupons promocionais:</b> todos os descontos, promoções e regras de atacado são de inteira responsabilidade das respectivas redes e estabelecimentos, baseados nas ofertas divulgadas no dia (folders, encartes, banners, cartazes de gôndola, anúncios em TV, rádio, carro ou moto de som e portais/redes sociais oficiais, cujos links você mesmo pode cadastrar no app).<br/>
+    • <b>Sem vínculo comercial:</b> este aplicativo não possui qualquer vínculo, parceria, patrocínio ou afiliação com nenhuma rede de supermercados, mercados, atacadistas, distribuidores, fabricantes ou órgãos públicos (como SEFAZ ou Procon). Todos os nomes, marcas, logotipos, códigos e direitos dos produtos pertencem exclusivamente aos seus respectivos fabricantes, detentores e distribuidores.<br/>
+    • <b>Qualidade, validade, impostos e preços:</b> não nos responsabilizamos pela qualidade, estado de conservação, prazo de validade, disponibilidade em estoque, tributação ou eventuais valores divergentes praticados pelos estabelecimentos, nem substituímos a nota fiscal oficial.<br/>
+    • <b>Consultas externas e leitura automática (OCR / Código de Barras):</b> os dados retornados por bases públicas abertas ou leitura óptica de encartes são apenas auxiliares e podem conter falhas ou desatualizações; confira sempre o rótulo físico e o preço da gôndola.<br/>
+    • <b>Armazenamento local e uso jurídico:</b> todos os registros ficam salvos apenas no navegador/aparelho do usuário, sendo de sua responsabilidade fazer cópias de segurança. Os relatórios gerados servem como apoio de conferência ao consumidor e não constituem parecer jurídico nem garantia de estorno automático.<br/><br/>
+    <strong>🏛️ Onde Buscar Ajuda Oficial (Todo o Brasil):</strong><br/>
+    Caso o estabelecimento se recuse a cumprir a oferta anunciada (Art. 35 do CDC) ou haja cobrança indevida sem solução amigável no gerente/SAC, procure os órgãos oficiais da sua região:<br/>
+    • <b>Portal Nacional (Governo Federal):</b> <b>consumidor.gov.br</b> (reclamação oficial monitorada pela SENACON/Ministério da Justiça).<br/>
+    • <b>Juizado Especial Cível (Pequenas Causas) / Defensoria Pública:</b> Para ações gratuitas de restituição em dobro (Art. 42 do CDC).<br/>
+    <details style="margin-top:6px;background:#f8fafc;padding:8px;border-radius:6px;border:1px solid #cbd5e1;">
+      <summary style="cursor:pointer;font-weight:700;color:#0f766e;">📞 Ver Telefones dos Procons por Estado (26 Estados + DF)</summary>
+      <div style="margin-top:6px;font-size:12px;line-height:1.55;">
+        <b>Nordeste:</b><br/>
+        • <b>AL (Alagoas):</b> 151 / (82) 3315-3713<br/>
+        • <b>BA (Bahia):</b> 151 / (71) 3116-0567<br/>
+        • <b>CE (Ceará - Decon):</b> 151 / (85) 3452-4505<br/>
+        • <b>MA (Maranhão):</b> 151 / (98) 3261-5100<br/>
+        • <b>PB (Paraíba):</b> 151 / (83) 3218-6959<br/>
+        • <b>PE (Pernambuco):</b> 0800 282 1512 / (81) 3181-7000<br/>
+        • <b>PI (Piauí):</b> 151 / (86) 3216-4550<br/>
+        • <b>RN (Rio Grande do Norte):</b> 151 / (84) 3232-9050<br/>
+        • <b>SE (Sergipe):</b> 151 / (79) 3211-3383<br/><br/>
+        <b>Norte:</b><br/>
+        • <b>AC (Acre):</b> 151 / (68) 3223-7000<br/>
+        • <b>AM (Amazonas):</b> 0800 092 1512 / (92) 3215-4001<br/>
+        • <b>AP (Amapá):</b> 151 / (96) 3312-1021<br/>
+        • <b>PA (Pará):</b> 151 / (91) 3073-2800<br/>
+        • <b>RO (Rondônia):</b> 151 / (69) 3216-1026<br/>
+        • <b>RR (Roraima):</b> 151 / (95) 2121-7100<br/>
+        • <b>TO (Tocantins):</b> 151 / (63) 3218-2061<br/><br/>
+        <b>Centro-Oeste:</b><br/>
+        • <b>DF (Distrito Federal):</b> 151<br/>
+        • <b>GO (Goiás):</b> 151 / (62) 3201-7100<br/>
+        • <b>MS (Mato Grosso do Sul):</b> 151 / (67) 3316-9800<br/>
+        • <b>MT (Mato Grosso):</b> 151 / (65) 3613-8500<br/><br/>
+        <b>Sudeste:</b><br/>
+        • <b>ES (Espírito Santo):</b> 151 / (27) 3323-6237<br/>
+        • <b>MG (Minas Gerais - Procon-MG):</b> 151 / (31) 3250-5000<br/>
+        • <b>RJ (Rio de Janeiro):</b> 151 / (21) 2332-9275<br/>
+        • <b>SP (São Paulo):</b> 151 / (11) 3824-0446<br/><br/>
+        <b>Sul:</b><br/>
+        • <b>PR (Paraná):</b> 0800 41 1512 / (41) 3223-1512<br/>
+        • <b>RS (Rio Grande do Sul):</b> 151 / (51) 3287-6200<br/>
+        • <b>SC (Santa Catarina):</b> 151 / (48) 3665-9057
+      </div>
+    </details><br/>
     <strong>⚖️ Uso Consciente:</strong> Utilize esta ferramenta com honestidade e sabedoria para proteger seu bolso e exigir seus direitos de forma justa, sem tentar explorar falhas ou prejudicar comerciantes.
+  </div>
+
+  <!-- Gaveta Exclusiva: Reportar Bug / Enviar Sugestão -->
+  <button type="button" class="acc-btn" style="background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;" onclick="toggleGaveta('box-feedback')">
+    <span>🐞 Reportar Bug ou 💡 Enviar Sugestão</span>
+    <span>▾</span>
+  </button>
+  <div id="box-feedback" class="drawer-box" style="border-left-color:#0284c7;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong>🐞 Reportar Bug ou 💡 Enviar Sugestão</strong>
+      <button type="button" class="del" onclick="toggleGaveta('box-feedback')">✕</button>
+    </div>
+    <small style="margin:0 0 6px;">Encontrou algum erro, código não encontrado ou tem ideia de melhoria? Escreva abaixo e envie para <b>ricoappsdev [arroba] gmail.com</b>:</small>
+    <textarea id="txt-feedback-app" rows="3" style="width:100%;padding:8px;border-radius:6px;border:1px solid #cbd5e1;font-family:inherit;font-size:13px;box-sizing:border-box;" placeholder="Descreva o bug ou sua sugestão..."></textarea>
+    <button type="button" style="background:#0284c7;margin-top:6px;font-size:12px;" onclick="enviarFeedbackEmail()">📧 Enviar Bug / Sugestão por E-mail</button>
   </div>
 
   <!-- Gaveta: Histórico de Compras -->
